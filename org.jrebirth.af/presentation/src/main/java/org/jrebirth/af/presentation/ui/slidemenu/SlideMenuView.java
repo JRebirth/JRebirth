@@ -35,6 +35,7 @@ import org.jrebirth.af.core.wave.WBuilder;
 import org.jrebirth.af.presentation.PrezWaves;
 import org.jrebirth.af.presentation.command.ShowSlideCommand;
 import org.jrebirth.af.presentation.model.Slide;
+import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
 
 /**
  *
@@ -90,15 +91,30 @@ public final class SlideMenuView extends DefaultView<SlideMenuModel, ListView<Sl
                 @Override
                 public void updateItem(final Slide item, final boolean empty) {
                     super.updateItem(item, empty);
-                    if (item == null) {
+                    if (item == null || empty) {
                         setText(null);
                     } else {
-                        setText(item.getPage() + ". " + item.getTitle());
+                        setText(item.getPage() + ". " + menuTitle(item));
                     }
                 }
 
             };
         });
+    }
+
+    /**
+     * Return the single line title displayed by the menu, falling back to the first content title.
+     *
+     * @param slide the slide
+     *
+     * @return the slide title, never null
+     */
+    static String menuTitle(final Slide slide) {
+        String title = slide.getTitle();
+        if (title == null && !slide.getContent().isEmpty()) {
+            title = slide.getContent().get(0).getTitle();
+        }
+        return title == null ? "" : SlideTextUtility.unescape(title).replace('\n', ' ').replace('\t', ' ');
     }
 
     /**
