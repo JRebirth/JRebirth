@@ -19,6 +19,7 @@ package org.jrebirth.af.presentation.ui.image;
 
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
+import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
 
 /**
  * The class <strong>ImageSlideModel</strong>.
@@ -51,7 +52,7 @@ public final class ImageSlideModel extends AbstractSlideModel<ImageSlideModel, I
      */
     public String getTitle() {
         return getSlide().getContent() == null || getSlide().getContent().isEmpty() || getSlide().getContent().get(0).getTitle() == null ? null
-                : getSlide().getContent().get(0).getTitle().replaceAll("\\\\n", "\n");
+                : SlideTextUtility.unescape(getSlide().getContent().get(0).getTitle());
     }
 
     /**
