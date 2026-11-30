@@ -19,7 +19,11 @@
 		<meta name="theme-color" content="#070f1c" />
 		<meta property="og:title" content="JRebirth — Build better JavaFX apps. Faster." />
 		<meta property="og:description" content="Less boilerplate. Clean architecture. More time to build." />
-		<meta property="og:image" content="images/brand/JRebirth-logo-horizontal.webp" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://www.jrebirth.org/" />
+		<meta property="og:site_name" content="JRebirth" />
+		<meta property="og:image" content="https://www.jrebirth.org/images/brand/JRebirth-logo-horizontal.webp" />
+		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="stylesheet" type="text/css" href="css/landing.css?v=nav-legibility1" media="all" />
 		<script src="js/landing.js" defer="defer"></script>
 		<script src="js/wb-csmvc.js" defer="defer"></script>

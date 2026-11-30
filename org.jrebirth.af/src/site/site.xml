@@ -6,7 +6,8 @@ http://maven.apache.org/xsd/decoration-1.3.0.xsd" name="JRebirth">
 	<body>
 		<head>
 		<![CDATA[
-			<meta name="keywords" content="JRebirth, JavaFX, Application, Framework, WCS, MVC, Maven, AI kit, vibecode, agents" />
+			<meta name="keywords" content="JRebirth, JavaFX, JavaFX framework, desktop application, MVC, wB-CSMvc, Maven, open source, AI kit, vibecode, agents, Java 25" />
+			<meta name="author" content="JRebirth" />
 			<!-- Syntax highlight CSS is included per doc page — do not load a broken ../css path on the landing page -->
 		]]>
 		</head>
