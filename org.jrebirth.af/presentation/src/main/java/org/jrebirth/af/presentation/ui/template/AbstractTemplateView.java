@@ -470,12 +470,20 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
                 addSlideItem(vbox, item);
             }
 
-            // Manage the secondary title if any
-            if (slideContent.getTitle() != null) {
-                this.secondaryTitle.setText(SlideTextUtility.unescape(slideContent.getTitle()));
-            }
+            updateSecondaryTitle(slideContent);
         }
         return vbox;
+    }
+
+    /**
+     * Display the title of a slide content as secondary title, if any.
+     *
+     * @param slideContent the displayed content, may be null
+     */
+    private void updateSecondaryTitle(final SlideContent slideContent) {
+        if (slideContent != null && slideContent.getTitle() != null) {
+            this.secondaryTitle.setText(SlideTextUtility.unescape(slideContent.getTitle()));
+        }
     }
 
     /**
@@ -554,9 +562,13 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
      */
     public void showSlideStep(final SlideStep slideStep) {
 
+        final SlideContent content = model().getContent(slideStep);
+
         // Each step content is built once and reused when the step is displayed again
         if (getSubSlide(model().getStepPosition()) == null) {
-            addSubSlide(buildDefaultContent(model().getContent(slideStep)));
+            addSubSlide(buildDefaultContent(content));
+        } else {
+            updateSecondaryTitle(content);
         }
         displaySubSlide(getSubSlide(model().getStepPosition()));
     }
