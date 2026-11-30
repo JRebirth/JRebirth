@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<presentation xmlns="http://www.jrebirth.org/Presentation">
+	<title>Test Presentation</title>
+	<slides defaultModelClass="org.jrebirth.af.presentation.ui.classic.ClassicModel">
+		<slide modelClass="org.jrebirth.af.presentation.ui.splash.SplashModel" showAnimation="FadeIn" hideAnimation="FadeOut">
+			<title>Splash\nSlide</title>
+		</slide>
+		<slide showAnimation="MoveFromRight" hideAnimation="MoveToLeft">
+			<title>Classic with steps</title>
+			<content name="first">
+				<title>First step</title>
+				<item level="1">Alpha</item>
+				<item level="2">Beta</item>
+				<item level="1" link="true">www.jrebirth.org</item>
+			</content>
+			<content name="second">
+				<title>Second step</title>
+				<item level="1">Gamma</item>
+			</content>
+			<content name="third">
+				<title>Third step</title>
+				<item level="1">Delta</item>
+			</content>
+		</slide>
+		<slide modelClass="org.jrebirth.af.presentation.ui.qanda.QandAModel" showAnimation="ScaleFromMin" hideAnimation="ScaleToMax">
+			<title>Questions</title>
+			<content name="q1">
+				<title>Question one?</title>
+			</content>
+			<content name="q2">
+				<title>Question two?</title>
+			</content>
+		</slide>
+		<slide>
+			<content>
+				<item level="1">Slide without a title</item>
+			</content>
+		</slide>
+		<slide>
+			<title>Empty slide</title>
+		</slide>
+	</slides>
+</presentation>
