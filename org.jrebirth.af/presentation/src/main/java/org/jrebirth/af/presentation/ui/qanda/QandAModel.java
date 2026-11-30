@@ -17,6 +17,8 @@
  */
 package org.jrebirth.af.presentation.ui.qanda;
 
+import java.util.List;
+
 import org.jrebirth.af.presentation.model.SlideContent;
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
@@ -34,6 +36,9 @@ public class QandAModel extends AbstractSlideModel<QandAModel, QandAView, SlideS
     // };
 
     private SlideContent currentSlideContent;
+
+    /** The position of the current content into the slide content list. */
+    private int currentContentIndex = -1;
 
     /**
      * {@inheritDoc}
@@ -59,6 +64,7 @@ public class QandAModel extends AbstractSlideModel<QandAModel, QandAView, SlideS
         super.hideView();
         // Reset
         this.currentSlideContent = null;
+        this.currentContentIndex = -1;
     }
 
     /**
@@ -77,16 +83,47 @@ public class QandAModel extends AbstractSlideModel<QandAModel, QandAView, SlideS
         // break;
         // }
 
+        final List<SlideContent> contents = getSlide().getContent();
+        if (contents.isEmpty()) {
+            return;
+        }
+
         final String currentTitle = this.currentSlideContent != null ? formatString(this.currentSlideContent.getTitle()) : null;
-        final int idx = currentTitle != null ? this.currentSlideContent.getIndex().intValue() : isForwardFlow() ? -1 : getStepCount();
+        final int idx = this.currentSlideContent != null ? this.currentContentIndex : isForwardFlow() ? -1 : contents.size();
 
         if (isForwardFlow()) {
-            this.currentSlideContent = getSlide().getContent().get(idx + 1);
+            this.currentContentIndex = nextContentIndex(idx, contents.size());
+            this.currentSlideContent = contents.get(this.currentContentIndex);
             view().showNext(currentTitle, formatString(this.currentSlideContent.getTitle()));
         } else {
-            this.currentSlideContent = getSlide().getContent().get(idx == 0 ? getStepCount() - 1 : idx - 1);
+            this.currentContentIndex = previousContentIndex(idx, contents.size());
+            this.currentSlideContent = contents.get(this.currentContentIndex);
             view().showPrevious(currentTitle, formatString(this.currentSlideContent.getTitle()));
         }
+    }
+
+    /**
+     * Compute the index of the content displayed after the current one.
+     *
+     * @param currentIndex the current content index, -1 if none
+     * @param size the number of contents
+     *
+     * @return the next content index, bounded to the last content
+     */
+    static int nextContentIndex(final int currentIndex, final int size) {
+        return Math.min(currentIndex + 1, size - 1);
+    }
+
+    /**
+     * Compute the index of the content displayed before the current one.
+     *
+     * @param currentIndex the current content index, size if none
+     * @param size the number of contents
+     *
+     * @return the previous content index, the last one when going back from the first
+     */
+    static int previousContentIndex(final int currentIndex, final int size) {
+        return currentIndex <= 0 || currentIndex > size ? size - 1 : currentIndex - 1;
     }
 
     // public boolean checkContent() {
