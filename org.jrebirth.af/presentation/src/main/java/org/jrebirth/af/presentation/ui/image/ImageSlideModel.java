@@ -17,6 +17,7 @@
  */
 package org.jrebirth.af.presentation.ui.image;
 
+import org.jrebirth.af.presentation.model.SlideContent;
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
 import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
@@ -67,10 +68,11 @@ public final class ImageSlideModel extends AbstractSlideModel<ImageSlideModel, I
     /**
      * Return the image.
      *
-     * @return the image path name
+     * @return the image path name of the first slide item, null if none
      */
     public String getImage() {
-        return getSlide().getContent().get(0).getItem().get(0).getImage();
+        final SlideContent content = getDefaultContent();
+        return content == null || content.getItem().isEmpty() ? null : content.getItem().get(0).getImage();
     }
 
 }

@@ -26,12 +26,13 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 
 import org.jrebirth.af.api.exception.CoreException;
@@ -55,8 +56,14 @@ public final class ImageSlideView extends
      */
     private static final Random RANDOM = new Random();
 
-    /** The tile transition. */
+    /** The tile transition, only built for tiled show animations. */
     private Animation tileTransition;
+
+    /** The pane holding image tiles while the tile transition runs. */
+    private Pane tilePane;
+
+    /** The image node displayed when no tile is displayed. */
+    private ImageView imageView;
 
     /** The fade transition. */
     private Animation fadeTransition;
@@ -91,31 +98,23 @@ public final class ImageSlideView extends
             node().getStyleClass().add(model().getSlide().getStyle());
         }
 
-        this.image = Resources.create(new RelImage(model().getImage())).module(getClass().getModule()).get();
+        final String imageName = model().getImage();
+        this.image = imageName == null ? null : Resources.create(new RelImage(imageName)).module(getClass().getModule()).get();
 
-        if (model().getSlide().getShowAnimation() == null ||
-                !"TileIn".equalsIgnoreCase(model().getSlide().getShowAnimation().value())
-                        && !"TileIn60k".equalsIgnoreCase(model().getSlide().getShowAnimation().value())) {
-            ImageView imageView = new ImageView();
-            imageView.setImage(this.image);
-            imageView.setLayoutX(0);
-            imageView.setLayoutY(0);
-            imageView.setFitWidth(this.image.getWidth());
-            imageView.setFitHeight(this.image.getHeight());
-            node().getChildren().add(imageView);
+        if (this.image != null) {
+            this.imageView = new ImageView();
+            this.imageView.setImage(this.image);
+            this.imageView.setFitWidth(this.image.getWidth());
+            this.imageView.setFitHeight(this.image.getHeight());
 
-            // getRootNode().setOpacity(0);
-
+            if (isTiled()) {
+                this.tilePerRow = AnimationType.TILE_IN == model().getSlide().getShowAnimation() ? 5 : 50;
+                // Tiles replace the image node until the tile transition is finished
+                getTileTransition();
+            } else {
+                node().getChildren().add(this.imageView);
+            }
         }
-
-        if (model().getSlide().getShowAnimation() != null && AnimationType.TILE_IN == model().getSlide().getShowAnimation()) {
-            this.tilePerRow = 5;
-        } else if (model().getSlide().getShowAnimation() != null && AnimationType.TILE_IN_60_K == model().getSlide().getShowAnimation()) {
-            this.tilePerRow = 50;
-        }
-
-        getTileTransition();
-        getFadeTransition();
 
         if (model().getTitle() != null) {
             this.slideLabel = new Label();
@@ -133,6 +132,16 @@ public final class ImageSlideView extends
     }
 
     /**
+     * Check if the slide is shown with a tile animation.
+     *
+     * @return true for TileIn and TileIn60k show animations
+     */
+    private boolean isTiled() {
+        final AnimationType showAnimation = model().getSlide().getShowAnimation();
+        return AnimationType.TILE_IN == showAnimation || AnimationType.TILE_IN_60_K == showAnimation;
+    }
+
+    /**
      * Return the image node.
      *
      * @return the image node
@@ -147,23 +156,12 @@ public final class ImageSlideView extends
     @Override
     public void start() {
 
-        if (model().getSlide().getShowAnimation() != null && AnimationType.TILE_IN == model().getSlide().getShowAnimation()) {
-            for (final Node n : node().getChildren()) {
-                n.setOpacity(0.0);
-            }
-            this.tilePerRow = 5;
-            ParallelTransition st = new ParallelTransition();
-            st.getChildren().setAll(getTileTransition(), getSlideLabelTransition(Duration.millis(1200)));
-            st.play();
-        } else if (model().getSlide().getShowAnimation() != null && AnimationType.TILE_IN_60_K == model().getSlide().getShowAnimation()) {
-            for (final Node n : node().getChildren()) {
-                n.setOpacity(0.0);
-            }
-            this.tilePerRow = 50;
-
+        if (this.tileTransition != null) {
             final ParallelTransition st = new ParallelTransition();
-            st.getChildren().setAll(getTileTransition(), getSlideLabelTransition(Duration.millis(1200)));
-
+            st.getChildren().add(this.tileTransition);
+            if (this.slideLabel != null) {
+                st.getChildren().add(getSlideLabelTransition(Duration.millis(1200)));
+            }
             st.play();
         } else if (this.slideLabel != null) {
             getSlideLabelTransition(Duration.millis(0)).play();
@@ -171,9 +169,11 @@ public final class ImageSlideView extends
     }
 
     /**
-     * TODO To complete.
+     * Build the fade transition of the slide title.
      *
-     * @return
+     * @param gap the delay before the title is faded in
+     *
+     * @return the title fade transition
      */
     private FadeTransition getSlideLabelTransition(final Duration gap) {
         FadeTransition fadeTransition = new FadeTransition();
@@ -200,47 +200,46 @@ public final class ImageSlideView extends
     }
 
     /**
-     * @return Returns the tileTransition.
+     * Build the tile transition, the tiles are added to the slide and replaced by a single image node once the transition is finished.
+     *
+     * @return Returns the tileTransition, null if there is no image to display
      */
     Animation getTileTransition() {
-        if (this.tileTransition == null) {
+        if (this.tileTransition == null && this.image != null) {
 
-            // Map<Point2D, ImageView> tiles = new HashMap<>();
-
-            final double width = getImage().getWidth();
-            final double height = getImage().getHeight();
+            final double width = this.image.getWidth();
+            final double height = this.image.getHeight();
             final double tileWidth = width / this.tilePerRow;
             final double tileHeight = height / this.tilePerRow;
 
-            final List<Animation> fades = new ArrayList<>();
+            this.tilePane = new Pane();
+            this.tilePane.setMinSize(width, height);
+            this.tilePane.setPrefSize(width, height);
+            this.tilePane.setMaxSize(width, height);
 
-            for (double x = 0; x < width; x += tileWidth) {
-                for (double y = 0; y < height; y += tileHeight) {
+            final List<Animation> fades = new ArrayList<>(this.tilePerRow * this.tilePerRow);
 
-                    final ImageView iv = new ImageView();
-                    iv.setImage(getImage());
-                    Rectangle rectangle = new Rectangle();
-                    rectangle.setX(x);
-                    rectangle.setY(y);
-                    rectangle.setWidth(tileWidth);
-                    rectangle.setHeight(tileHeight);
-                    iv.setClip(rectangle);
+            for (int column = 0; column < this.tilePerRow; column++) {
+                for (int row = 0; row < this.tilePerRow; row++) {
+
+                    final double x = column * tileWidth;
+                    final double y = row * tileHeight;
+
+                    final ImageView iv = new ImageView(this.image);
+                    iv.setViewport(new Rectangle2D(x, y, tileWidth, tileHeight));
                     iv.setOpacity(0.0);
-                    iv.setLayoutX(x);
-                    iv.setLayoutY(y);
+                    iv.relocate(x, y);
+                    this.tilePane.getChildren().add(iv);
 
-                    node().getChildren().add(iv);
-                    PauseTransition pauseTransition = new PauseTransition();
-                    pauseTransition.setDuration(getRandomDuration());
-                    FadeTransition fadeTransition = new FadeTransition();
+                    final PauseTransition pauseTransition = new PauseTransition(getRandomDuration());
+                    final FadeTransition fadeTransition = new FadeTransition(getRandomDuration());
                     fadeTransition.setFromValue(0.0);
                     fadeTransition.setToValue(1.0);
-                    fadeTransition.setDuration(getRandomDuration());
-                    fades.add(new SequentialTransition(pauseTransition, fadeTransition));
-
+                    fades.add(new SequentialTransition(iv, pauseTransition, fadeTransition));
                 }
-
             }
+            node().getChildren().add(0, this.tilePane);
+
             this.tileTransition = new ParallelTransition();
             ((ParallelTransition) this.tileTransition).getChildren().setAll(fades);
 
@@ -248,10 +247,16 @@ public final class ImageSlideView extends
 
                 @Override
                 public void handle(final ActionEvent arg0) {
+                    // Swap the tiles for a single node to render
+                    final int index = node().getChildren().indexOf(ImageSlideView.this.tilePane);
+                    if (index >= 0) {
+                        node().getChildren().set(index, ImageSlideView.this.imageView);
+                    }
+                    ImageSlideView.this.tilePane = null;
+                    ImageSlideView.this.tileTransition = null;
                     for (final Node n : node().getChildren()) {
                         n.setOpacity(1.0);
                     }
-
                 }
             });
         }
