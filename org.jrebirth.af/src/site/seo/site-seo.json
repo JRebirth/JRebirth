@@ -1,0 +1,73 @@
+{
+  "canonicalBase": "https://www.jrebirth.org",
+  "siteName": "JRebirth",
+  "defaultDescription": "JRebirth is an open-source JavaFX application framework for clean architecture, reusable components, simplified multithreading, and agent-ready development.",
+  "defaultOgImage": "https://www.jrebirth.org/images/brand/JRebirth-logo-horizontal.webp",
+  "twitterCard": "summary_large_image",
+  "sitemapExcludePatterns": [
+    "dependency",
+    "plugin",
+    "scm.html",
+    "ci-management",
+    "modules.html",
+    "project-info",
+    "summary.html",
+    "team.html",
+    "licenses.html",
+    "distribution-management",
+    "issue-management",
+    "attached-includes",
+    "web-files",
+    "owl-carousel"
+  ],
+  "overrides": {
+    "index.html": {
+      "title": "JRebirth – Build better JavaFX apps. Faster.",
+      "description": "JRebirth is an open-source JavaFX application framework for clean architecture, reusable components and simplified multithreading — with an AI kit for agent-assisted development."
+    },
+    "doc/AI-Kit.html": {
+      "title": "JRebirth – AI kit and vibecoding guide",
+      "description": "Install JRebirth agent skills (AGENTS.md, jrebirth-* skills) so Cursor, Claude, and Codex generate JavaFX code that follows MVC, Waves, and threading rules."
+    },
+    "apps/index.html": {
+      "title": "JRebirth – Applications and demos",
+      "description": "Download portable JRebirth desktop apps: Showcase Demo, EzDojo Manager, Mastering Tables, Comparison Tool, and framework showcase modules."
+    },
+    "doc/Overview.html": {
+      "title": "JRebirth – Architecture overview",
+      "description": "How JRebirth wB-CSMvc works: Waves, Commands, Services, Model, View, and Controller for professional JavaFX applications."
+    },
+    "doc/Installation.html": {
+      "title": "JRebirth – Installation",
+      "description": "Add JRebirth AF to your Maven project, configure JavaFX, and run your first application on Java 25 and JavaFX 26."
+    },
+    "doc/Archetype.html": {
+      "title": "JRebirth – 3-minute tutorial",
+      "description": "Bootstrap a JRebirth JavaFX app with the Maven archetype and run it in minutes."
+    },
+    "Support.html": {
+      "title": "JRebirth – Community and support",
+      "description": "GitHub issues, Google Groups, and ways to get help or contribute to the JRebirth JavaFX framework."
+    },
+    "Contribute.html": {
+      "title": "JRebirth – Contribute",
+      "description": "How to contribute code, documentation, and feedback to the JRebirth open-source JavaFX application framework."
+    },
+    "links.html": {
+      "title": "JRebirth – Useful links",
+      "description": "Javadoc, Maven Central, CI, GitHub, and related resources for JRebirth developers."
+    },
+    "license.html": {
+      "title": "JRebirth – Apache License 2.0",
+      "description": "License terms for the JRebirth Application Framework (Apache 2.0)."
+    },
+    "releaseNotes.html": {
+      "title": "JRebirth – Release notes",
+      "description": "Version history and release notes for JRebirth Application Framework."
+    },
+    "faq.html": {
+      "title": "JRebirth – Frequently Asked Questions",
+      "description": "What JRebirth is, why use it for JavaFX, and answers to common questions about the framework."
+    }
+  }
+}

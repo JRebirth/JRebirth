@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Marketing site at https://www.jrebirth.org (generated sitemap is added at site build time).
+Sitemap: https://www.jrebirth.org/sitemap.xml

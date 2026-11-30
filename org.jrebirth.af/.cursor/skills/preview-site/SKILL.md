@@ -26,7 +26,7 @@ powershell -File org.jrebirth.af/.cursor/skills/preview-site/scripts/preview-sit
 What script does:
 
 1. Ensures site skin installed (`JRebirth-Skin` → local `.m2`) when missing
-2. Runs non-recursive site build AF aggregator only (skips submodule sites + `distribution`).
+2. Runs non-recursive site build AF aggregator only (skips submodule sites + `distribution`). The build runs `enhance-site-seo.py` (titles, canonical, Open Graph, `sitemap.xml`, `llms.txt`).
 3. Starts local static server `http://127.0.0.1:4173/` via `py -3 -m http.server` (override `-Port`).
 4. Prints URLs home + AI kit
 
