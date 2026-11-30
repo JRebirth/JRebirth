@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javafx.animation.*;
+import javafx.scene.effect.Effect;
 import javafx.scene.effect.MotionBlur;
 import javafx.util.Duration;
 
@@ -198,10 +199,11 @@ public abstract class AbstractSlideModel<M extends AbstractSlideModel<M, V, S>, 
     }
 
     /**
-     * @return Returns the stepPosition.
+     * @return Returns the stepPosition, 0 while the slide has not been shown yet.
      */
     public int getStepPosition() {
-        return this.stepPosition.get();
+        final AtomicInteger position = this.stepPosition;
+        return position == null ? 0 : position.get();
     }
 
     /**
@@ -228,7 +230,8 @@ public abstract class AbstractSlideModel<M extends AbstractSlideModel<M, V, S>, 
             for (final SlideContent sc : getSlide().getContent()) {
                 if (!hasStep(sc)) {
                     if (sc.getIndex() != null) {
-                        this.stepList.add(sc.getIndex().intValue(), (S) new DefaultSlideStep(sc.getName()));
+                        final int index = Math.max(0, Math.min(sc.getIndex().intValue(), this.stepList.size()));
+                        this.stepList.add(index, (S) new DefaultSlideStep(sc.getName()));
                     } else {
                         this.stepList.add((S) new DefaultSlideStep(sc.getName()));
                     }
@@ -246,13 +249,15 @@ public abstract class AbstractSlideModel<M extends AbstractSlideModel<M, V, S>, 
      * @return true if the slide content is mapped to a programmatic slidestep
      */
     private boolean hasStep(final SlideContent slideContent) {
-        boolean res = false;
+        if (slideContent.getName() == null) {
+            return false;
+        }
         for (final S step : getStepList()) {
-            if (step.name().equalsIgnoreCase(slideContent.getName())) {
-                res = true;
+            if (slideContent.getName().equalsIgnoreCase(step.name())) {
+                return true;
             }
         }
-        return res;
+        return false;
     }
 
     /**
@@ -489,11 +494,11 @@ public abstract class AbstractSlideModel<M extends AbstractSlideModel<M, V, S>, 
      */
     protected Animation buildHorizontalAnimation(final double fromX, final double toX, final double fromY, final double toY) {
 
-        final double angle = findAngle(fromX, toX, fromY, toY);
-
         final MotionBlur mb = new MotionBlur();
-        mb.setAngle(angle);
-        node().setEffect(mb);
+        mb.setAngle(findAngle(fromX, toX, fromY, toY));
+        mb.setRadius(0);
+        final Effect nodeEffect = node().getEffect();
+
         ParallelTransition parallelTransition = new ParallelTransition();
         TranslateTransition translateTransition = new TranslateTransition();
         translateTransition.setNode(node());
@@ -502,38 +507,33 @@ public abstract class AbstractSlideModel<M extends AbstractSlideModel<M, V, S>, 
         translateTransition.setFromY(fromY);
         translateTransition.setToY(toY);
         translateTransition.setDuration(Duration.seconds(1));
-        Timeline timeline = new Timeline();
+        // The blur replaces the node effect only while the animation runs (in both play directions):
+        // a permanent effect, even with a 0 radius, forces an extra render pass on every frame.
+        final Timeline timeline = new Timeline();
         timeline.getKeyFrames().setAll(
-                new KeyFrame(Duration.millis(0), new KeyValue(mb.radiusProperty(), 0)),
+                new KeyFrame(Duration.millis(0), new KeyValue(mb.radiusProperty(), 0), new KeyValue(node().effectProperty(), nodeEffect)),
+                new KeyFrame(Duration.millis(1), new KeyValue(node().effectProperty(), mb)),
                 new KeyFrame(Duration.millis(100), new KeyValue(mb.radiusProperty(), 50)),
                 new KeyFrame(Duration.millis(500), new KeyValue(mb.radiusProperty(), 63)),
                 new KeyFrame(Duration.millis(900), new KeyValue(mb.radiusProperty(), 50)),
-                new KeyFrame(Duration.millis(1000), new KeyValue(mb.radiusProperty(), 0)));
+                new KeyFrame(Duration.millis(999), new KeyValue(node().effectProperty(), mb)),
+                new KeyFrame(Duration.millis(1000), new KeyValue(mb.radiusProperty(), 0), new KeyValue(node().effectProperty(), nodeEffect)));
         parallelTransition.getChildren().setAll(translateTransition, timeline);
         return parallelTransition;
     }
 
     /**
-     * Return the right angle for the given coordinate.
+     * Return the motion angle (in degrees, within [0, 360[) of a move between two points.
      *
      * @param fromX the x starting point coordinate
      * @param toX the x arrival point coordinate
      * @param fromY the y starting point coordinate
      * @param toY the y arrival point coordinate
      *
-     * @return the right angle
+     * @return the motion angle
      */
-    private double findAngle(final double fromX, final double fromY, final double toX, final double toY) {
-        final double yDelta = toY - fromY;
-        final double y = Math.sin(yDelta) * Math.cos(toX);
-        final double x = Math.cos(fromX) * Math.sin(toX)
-                - Math.sin(fromX) * Math.cos(toX) * Math.cos(yDelta);
-        double angle = Math.toDegrees(Math.atan2(y, x));
-
-        // Keep a positive angle
-        while (angle < 0) {
-            angle += 360;
-        }
-        return (float) angle % 360;
+    static double findAngle(final double fromX, final double toX, final double fromY, final double toY) {
+        final double angle = Math.toDegrees(Math.atan2(toY - fromY, toX - fromX));
+        return angle < 0 ? angle + 360 : angle;
     }
 }
