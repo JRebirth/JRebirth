@@ -23,6 +23,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,7 +93,7 @@ public abstract class AbstractComponent<C extends Component<C>> extends Abstract
     protected boolean processUncaughtWave = false;
 
     /** A map that store all annotated methods to call sorted by lifecycle phase. */
-    private Map<String, List<Method>> lifecycleMethod;
+    private Map<String, List<Method>> lifecycleMethod = new HashMap<>();
 
     /** The root component not null for inner component. */
     protected Component<?> rootComponent;

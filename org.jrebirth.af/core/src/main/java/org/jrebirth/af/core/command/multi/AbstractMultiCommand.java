@@ -193,6 +193,9 @@ public abstract class AbstractMultiCommand<WB extends WaveBean> extends Abstract
     @Override
     public final void beforePerform(final Wave wave) {
         this.running.set(true);
+        this.commandRunIndex = 0;
+        this.pendingWaves.clear();
+        this.cancelRequested.set(false);
         before(wave);
     }
 
@@ -251,6 +254,10 @@ public abstract class AbstractMultiCommand<WB extends WaveBean> extends Abstract
 
                 // Store the wave when we are running the first command
                 synchronized (this) {
+                    if (this.commandRunIndex >= this.subCommandList.size()) {
+                        this.commandRunIndex = 0;
+                        this.cancelRequested.set(false);
+                    }
                     if (this.commandRunIndex == 0) {
                         this.waveSource = wave;
                         fireConsumed(this.waveSource);
@@ -277,6 +284,8 @@ public abstract class AbstractMultiCommand<WB extends WaveBean> extends Abstract
                 this.waveSource = wave;
 
                 synchronized (this) {
+                    this.pendingWaves.clear();
+                    this.cancelRequested.set(false);
 
                     // Launch all sub command in parallel
                     for (final UniqueKey<? extends Command> commandKey : this.subCommandList) {

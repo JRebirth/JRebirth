@@ -182,8 +182,11 @@ public final class ClassUtility implements UtilMessages {
         try {
             constructor = genericClass.getConstructor(constructorParameterTypes);
         } catch (final NoSuchMethodException e) {
-            // Return the first constructor as a workaround
-            constructor = genericClass.getConstructors()[0];
+            final Constructor<?>[] constructors = genericClass.getConstructors();
+            if (constructors.length == 0) {
+                throw new CoreRuntimeException("No public constructor found for " + genericClass.getName(), e);
+            }
+            constructor = constructors[0];
         } catch (final SecurityException e) {
             LOGGER.log(NO_CONSTRUCTOR, e);
             throw e; // Pop up the exception to let it managed by the caller method
@@ -252,6 +255,9 @@ public final class ClassUtility implements UtilMessages {
 
         // Split the string for each underscore
         final String[] parts = undescoredString.split(CASE_SEPARATOR);
+        if (parts.length == 0 || parts[0].isEmpty()) {
+            return undescoredString;
+        }
         final StringBuilder camelCaseString = new StringBuilder(undescoredString.length());
         camelCaseString.append(parts[0].toLowerCase(Locale.getDefault()));
 
@@ -341,7 +347,7 @@ public final class ClassUtility implements UtilMessages {
             Field f = null;
             for (int i = 0; found == null && i < sourceClass.getFields().length; i++) {
                 f = sourceClass.getFields()[i];
-                if (f.getClass().equals(searchedClass)) {
+                if (f.getType().equals(searchedClass)) {
                     found = f;
                 }
             }

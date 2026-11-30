@@ -35,6 +35,9 @@ public class DockPaneTargetDragAdapter extends AbstractDefaultAdapter<DockPaneCo
 
 				System.out.println("drag OVER on => " + controller().model().key());
 
+				if (dragEvent.getDragboard().hasContent(CustomDataFormat.DOCKABLE)) {
+					dragEvent.acceptTransferModes(TransferMode.MOVE);
+				}
 				controller().view().drawMarker(dragEvent.getX(), dragEvent.getY());
 				dragEvent.consume();
 			} else {
@@ -48,6 +51,9 @@ public class DockPaneTargetDragAdapter extends AbstractDefaultAdapter<DockPaneCo
 	// */
 	@Override
 	public void dragEntered(final DragEvent dragEvent) {
+		if (dragEvent.getDragboard().hasContent(CustomDataFormat.DOCKABLE)) {
+			dragEvent.acceptTransferModes(TransferMode.MOVE);
+		}
 		// System.out.println("drag ENTERED on => " +
 		// controller().model().key());
 		//// if (/*dragEvent.getGestureSource() !=

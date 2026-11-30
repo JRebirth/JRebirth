@@ -137,7 +137,7 @@ public class StackModel extends DefaultObjectModel<StackModel, StackView, StackC
     private void showPage(final UniqueKey<? extends Model> pageModelKey, final Wave wave) {
         if (pageModelKey != null && !pageModelKey.equals(this.currentModelKey)) {
 
-            LOGGER.info("Show Page Model: " + pageModelKey.toString());
+            LOGGER.info("Show Page Model: {}", pageModelKey);
 
             // Create the Wave Bean that will hold all data processed by chained commands
             final DisplayModelWaveBean waveBean = DisplayModelWaveBean.create()
@@ -171,7 +171,7 @@ public class StackModel extends DefaultObjectModel<StackModel, StackView, StackC
             }
 
         } else {
-            LOGGER.debug("Page Model currently displayed: " + pageModelKey.toString());
+            LOGGER.debug("Page Model currently displayed: " + String.valueOf(pageModelKey));
         }
     }
 

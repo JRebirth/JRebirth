@@ -138,7 +138,7 @@ public final class WaveDataBase<T> implements WaveData<T> {
         sb.append("Item: ")
           .append(key().toString())
           .append(" Value:")
-          .append(value().toString());
+          .append(String.valueOf(value()));
 
         return sb.toString();
     }

@@ -124,8 +124,8 @@ public class DockPaneModel extends DefaultObjectModel<DockPaneModel, DockPaneVie
             }
 
             if (change.wasAdded()) {
-                // index change.getFrom()
-                callCommand(AddDockCommand.class, DockWaveBean.create().dockConfig(object()).parts(change.getList().get(change.getFrom())));
+                callCommand(AddDockCommand.class, DockWaveBean.create().dockConfig(object())
+                        .parts(change.getAddedSubList().toArray(new PartConfig<?, ?>[0])));
             }
 
         }

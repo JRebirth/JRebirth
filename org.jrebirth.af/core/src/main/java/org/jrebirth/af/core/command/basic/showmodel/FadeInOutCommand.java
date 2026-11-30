@@ -24,6 +24,7 @@ import javafx.scene.Node;
 
 import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.core.command.single.ui.DefaultUIBeanCommand;
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.core.exception.CommandException;
 
 /**
@@ -49,6 +50,9 @@ public class FadeInOutCommand extends DefaultUIBeanCommand<FadeInOutWaveBean> {
     protected void perform(final Wave wave) throws CommandException {
 
         final Node node = getNode(wave);
+        if (node == null) {
+            throw new CoreRuntimeException("FadeInOutCommand requires a non-null target node");
+        }
 
         final FadeInOutWaveBean waveBean = waveBean(wave);
 

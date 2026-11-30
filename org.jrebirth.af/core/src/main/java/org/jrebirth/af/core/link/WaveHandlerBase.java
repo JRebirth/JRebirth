@@ -137,19 +137,12 @@ public class WaveHandlerBase implements WaveHandler, LinkMessages {
             }
         };
 
-        // If the notified class is part of the UI
-        // We must perform this action into the JavaFX Application Thread
-        // only if the run type hasn't been overridden
-        if (runType != null && runType == RunType.JAT || runType == null && getWaveReady() instanceof Model) {
-
+        // Dispatch according to @RunInto or default Model => JAT rule
+        if (runType != null) {
+            JRebirth.run(runType, runnableName, priority, waveHandlerRunnable);
+        } else if (getWaveReady() instanceof Model) {
             JRebirth.runIntoJAT(runnableName, waveHandlerRunnable);
-
-        } else if (runType != null && runType == RunType.JTP) {
-            // Launch the wave handling into JRebirth Thread Pool
-            JRebirth.runIntoJTP(runnableName, priority, waveHandlerRunnable);
         } else {
-            // Otherwise we can perform it right now into the current thread
-            // (JRebirthThread - JIT)
             waveHandlerRunnable.run();
         }
 

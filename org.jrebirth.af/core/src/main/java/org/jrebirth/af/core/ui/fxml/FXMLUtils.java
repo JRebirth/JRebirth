@@ -123,7 +123,7 @@ public final class FXMLUtils implements FXMLMessages {
             if (error) {
                 node = new Text(FXML_ERROR_NODE_LABEL.getText(fxmlPath));
             } else {
-                node = (Node) fxmlLoader.load(fxmlLoader.getLocation().openStream());
+                node = fxmlLoader.load();
             }
 
         } catch (final IOException e) {

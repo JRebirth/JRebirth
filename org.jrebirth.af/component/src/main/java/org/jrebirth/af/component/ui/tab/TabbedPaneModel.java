@@ -17,6 +17,7 @@
  */
 package org.jrebirth.af.component.ui.tab;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.animation.SequentialTransition;
@@ -109,33 +110,39 @@ public class TabbedPaneModel extends DefaultObjectModel<TabbedPaneModel, TabbedP
     }
 
     private void onTabsChanged(final ListChangeListener.Change<? extends Dockable> change) {
-        JRebirth.runIntoJAT(
-                            () -> onTabsChangedJAT(change));
+        final List<Dockable> removed = new ArrayList<>();
+        final List<Dockable> added = new ArrayList<>();
+        final List<Integer> addIndexes = new ArrayList<>();
+        while (change.next()) {
+            if (change.wasRemoved()) {
+                removed.addAll(change.getRemoved());
+            }
+            if (change.wasAdded()) {
+                int index = change.getFrom();
+                for (final Dockable tab : change.getAddedSubList()) {
+                    added.add(tab);
+                    addIndexes.add(index++);
+                }
+            }
+        }
+        final List<Dockable> removedCopy = new ArrayList<>(removed);
+        final List<Dockable> addedCopy = new ArrayList<>(added);
+        final List<Integer> addIndexesCopy = new ArrayList<>(addIndexes);
+        JRebirth.runIntoJAT(() -> onTabsChangedJAT(removedCopy, addedCopy, addIndexesCopy));
     }
 
     @SuppressWarnings("unchecked")
-    private void onTabsChangedJAT(final ListChangeListener.Change<? extends Dockable> change) {
+    private void onTabsChangedJAT(final List<Dockable> removed, final List<Dockable> added, final List<Integer> addIndexes) {
         final SequentialTransition st = new SequentialTransition();
-        while (change.next()) {
-
-            System.out.println(change);
-
-            if (change.wasPermutated()) {
-                System.err.println("PERMUTATION -------------------------------------------------------------------");
-                // getView().removeTab(change.getList().get(change.getFrom()));
-                // getView().addTab(0, change.getList().get(change.getFrom()));
-            }
-
-            if (change.wasRemoved()) {
-                st.getChildren().add(view().removeTab((List<Dockable>) change.getRemoved()));
-            }
-
-            if (change.wasAdded()) {
-                st.getChildren().add(view().addTab(change.getFrom(), change.getList().get(change.getFrom())));
-            }
-
+        if (!removed.isEmpty()) {
+            st.getChildren().add(view().removeTab((List<Dockable>) removed));
         }
-        st.play();
+        for (int i = 0; i < added.size(); i++) {
+            st.getChildren().add(view().addTab(addIndexes.get(i), added.get(i)));
+        }
+        if (!st.getChildren().isEmpty()) {
+            st.play();
+        }
     }
 
     /**
@@ -167,7 +174,9 @@ public class TabbedPaneModel extends DefaultObjectModel<TabbedPaneModel, TabbedP
      * @param wave the wave
      */
     public void doRemoveTab(final Dockable tab, final Wave wave) {
-
+        if (tab != null) {
+            object().tabs().remove(tab);
+        }
     }
 
     /**

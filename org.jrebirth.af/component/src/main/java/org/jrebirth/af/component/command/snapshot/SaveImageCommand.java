@@ -29,7 +29,9 @@ public class SaveImageCommand extends DefaultUIBeanCommand<SaveImageWaveBean> {
             fc.setInitialDirectory(wb.directory() != null ? wb.directory() : new File("."));
             fc.setInitialFileName(wb.fileName() != null ? wb.fileName() : "image");
 
-            fc.getExtensionFilters().addAll(wb.fileExtension());
+            if (wb.fileExtension() != null && !wb.fileExtension().isEmpty()) {
+                fc.getExtensionFilters().addAll(wb.fileExtension());
+            }
 
             file = fc.showSaveDialog(wb.popupOwner() != null ? wb.popupOwner() : localFacade().globalFacade().application().stage());
 

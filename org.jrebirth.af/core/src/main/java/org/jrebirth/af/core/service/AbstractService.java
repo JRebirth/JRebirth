@@ -20,7 +20,7 @@ package org.jrebirth.af.core.service;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 
 import javafx.beans.property.DoubleProperty;
@@ -59,7 +59,7 @@ public abstract class AbstractService extends AbstractBehavioredComponent<Servic
     private static final JRLogger LOGGER = JRLoggerFactory.getLogger(AbstractService.class);
 
     /** The map that stores pending tasks, useful to access to Worker implementation. */
-    private final ObservableMap<String, ServiceTask<?>> pendingTasks = FXCollections.observableMap(new HashMap<String, ServiceTask<?>>());
+    private final ObservableMap<String, ServiceTask<?>> pendingTasks = FXCollections.observableMap(new ConcurrentHashMap<String, ServiceTask<?>>());
 
     /**
      * {@inheritDoc}
@@ -301,7 +301,10 @@ public abstract class AbstractService extends AbstractBehavioredComponent<Servic
         if (wave.get(JRebirthWaves.SERVICE_TASK).checkProgressRatio(workDone, totalWork, progressIncrement)) {
 
             // Increase the task progression
-            JRebirth.runIntoJAT("ServiceTask Workdone (lng) " + workDone + RATIO_SEPARATOR + totalWork + "[" + workDone * 100 / totalWork + "%]",
+            final String progressLabel = totalWork > 0
+                    ? workDone + RATIO_SEPARATOR + totalWork + "[" + workDone * 100 / totalWork + "%]"
+                    : workDone + RATIO_SEPARATOR + totalWork + "[n/a]";
+            JRebirth.runIntoJAT("ServiceTask Workdone (lng) " + progressLabel,
                                 () -> wave.get(JRebirthWaves.SERVICE_TASK).updateProgress(workDone, totalWork));
         }
     }

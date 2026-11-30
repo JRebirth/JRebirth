@@ -21,6 +21,7 @@ import org.jrebirth.af.api.component.behavior.Behavior;
 import org.jrebirth.af.api.component.behavior.BehaviorData;
 import org.jrebirth.af.api.component.behavior.BehavioredComponent;
 import org.jrebirth.af.api.exception.CoreException;
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.core.component.basic.AbstractComponent;
 
@@ -73,13 +74,15 @@ public abstract class AbstractBehavior<D extends BehaviorData, C extends Behavio
                              .stream()
                              .filter(d -> d instanceof BehaviorData)
                              .findFirst()
-                             .get();
+                             .orElseThrow(() -> new CoreRuntimeException(
+                                     "Behavior " + getClass().getName() + " requires BehaviorData in optionalData"));
 
         this.component = (C) key().optionalData()
                                   .stream()
                                   .filter(d -> d instanceof BehavioredComponent<?>)
                                   .findFirst()
-                                  .get();
+                                  .orElseThrow(() -> new CoreRuntimeException(
+                                          "Behavior " + getClass().getName() + " requires BehavioredComponent in optionalData"));
 
         initBehavior();
 

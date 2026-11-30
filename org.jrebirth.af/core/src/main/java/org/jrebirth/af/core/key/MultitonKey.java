@@ -92,6 +92,9 @@ public class MultitonKey<R> extends ClassKey<R> implements KeyMessages {
      */
     private String buildObjectKey(final Object object) {
 
+        if (object == null) {
+            return "null";
+        }
         String objectKey = null;
         final Class<?> objectClass = object.getClass();
 
@@ -222,7 +225,7 @@ public class MultitonKey<R> extends ClassKey<R> implements KeyMessages {
      */
     @Override
     public boolean equals(final Object object) {
-        return object != null && this.toString().equals(object.toString());
+        return object instanceof MultitonKey && this.key().equals(((MultitonKey<?>) object).key());
     }
 
     /**

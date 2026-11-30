@@ -25,6 +25,7 @@ import javafx.util.Duration;
 
 import org.jrebirth.af.api.concurrent.RunInto;
 import org.jrebirth.af.api.concurrent.RunType;
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.core.command.single.AbstractSingleCommand;
 
@@ -56,12 +57,20 @@ public class FadeTransitionCommand extends AbstractSingleCommand<DisplayModelWav
     @Override
     protected void perform(final Wave wave) {
 
+        final DisplayModelWaveBean displayBean = waveBean(wave);
+        if (displayBean == null) {
+            throw new CoreRuntimeException("FadeTransitionCommand requires a DisplayModelWaveBean");
+        }
+
         // The old node is the one that exists into the parent container (or null if none)
-        Node oldNode = waveBean(wave).hideModel() == null ? null : waveBean(wave).hideModel().node();
+        Node oldNode = displayBean.hideModel() == null ? null : displayBean.hideModel().node();
 
         if (oldNode == null) {
-            final ObservableList<Node> parentContainer = waveBean(wave).childrenPlaceHolder();
-            oldNode = parentContainer.size() > 1 ? parentContainer.get(waveBean(wave).childrenPlaceHolder().size() - 1) : null;
+            final ObservableList<Node> parentContainer = displayBean.childrenPlaceHolder();
+            if (parentContainer == null) {
+                throw new CoreRuntimeException("FadeTransitionCommand requires childrenPlaceHolder or hideModel");
+            }
+            oldNode = parentContainer.size() > 1 ? parentContainer.get(parentContainer.size() - 1) : null;
         }
 
         // The new node is the one create by PrepareModelCommand

@@ -181,7 +181,7 @@ public final class ServiceTaskBase<T> extends Task<T> implements JRebirthRunnabl
                 handleException(e);
             }
         } catch (final ServiceException se) {
-            handleException(se.getCause());
+            handleException(se.getCause() != null ? se.getCause() : se);
         } catch (final Exception e) { // NOSONAR, catch all to try to do something smart !
             handleException(e);
         }
@@ -206,7 +206,14 @@ public final class ServiceTaskBase<T> extends Task<T> implements JRebirthRunnabl
 
         this.wave.status(Status.Failed);
 
-        final Class<? extends Throwable> managedException = e instanceof ServiceException ? e.getCause().getClass() : e.getClass();
+        final Class<? extends Throwable> managedException;
+        if (e == null) {
+            managedException = RuntimeException.class;
+        } else if (e instanceof ServiceException && ((ServiceException) e).getCause() != null) {
+            managedException = ((ServiceException) e).getCause().getClass();
+        } else {
+            managedException = e.getClass();
+        }
 
         // Get the exact exception type
         final Wave exceptionHandlerWave = this.wave.waveType().waveExceptionHandler().get(managedException);
@@ -367,6 +374,9 @@ public final class ServiceTaskBase<T> extends Task<T> implements JRebirthRunnabl
     @Override
     public boolean checkProgressRatio(final double newWorkDone, final double totalWork, final double amountThreshold) {
 
+        if (totalWork <= 0) {
+            return false;
+        }
         double currentRatio;
         synchronized (this) {
             // Compute the actual progression

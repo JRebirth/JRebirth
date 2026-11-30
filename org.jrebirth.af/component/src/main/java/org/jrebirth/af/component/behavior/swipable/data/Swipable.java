@@ -24,15 +24,15 @@ public class Swipable extends BehaviorDataBase implements Serializable {
 
     private UniqueKey<Model> modelKey;
 
-    private Node node;
+    private transient Node node;
 
     private int touchCount = 1;
 
     private SwipableKind swipableKind = SwipableKind.Right;
 
-    private EventType<SwipeEvent> redo = SwipeEvent.SWIPE_LEFT;
+    private transient EventType<SwipeEvent> redo = SwipeEvent.SWIPE_LEFT;
 
-    private EventType<SwipeEvent> undo = SwipeEvent.SWIPE_RIGHT;
+    private transient EventType<SwipeEvent> undo = SwipeEvent.SWIPE_RIGHT;
 
     public static Swipable create() {
         return new Swipable();
@@ -79,19 +79,19 @@ public class Swipable extends BehaviorDataBase implements Serializable {
         switch (swipableKind()) {
             case Left:
                 redo(SwipeEvent.SWIPE_RIGHT);
-                redo(SwipeEvent.SWIPE_LEFT);
+                undo(SwipeEvent.SWIPE_LEFT);
                 break;
             case Top:
                 redo(SwipeEvent.SWIPE_DOWN);
-                redo(SwipeEvent.SWIPE_UP);
+                undo(SwipeEvent.SWIPE_UP);
                 break;
             case Right:
                 redo(SwipeEvent.SWIPE_LEFT);
-                redo(SwipeEvent.SWIPE_RIGHT);
+                undo(SwipeEvent.SWIPE_RIGHT);
                 break;
             case Bottom:
                 redo(SwipeEvent.SWIPE_UP);
-                redo(SwipeEvent.SWIPE_DOWN);
+                undo(SwipeEvent.SWIPE_DOWN);
                 break;
             case Custom:
             default:

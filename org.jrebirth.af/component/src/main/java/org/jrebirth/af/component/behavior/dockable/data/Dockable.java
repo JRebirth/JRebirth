@@ -37,7 +37,7 @@ public class Dockable extends BehaviorDataBase implements Serializable {
 
     public Dockable modelKey(final UniqueKey<? extends Model> modelKey) {
         this.modelKey = modelKey;
-        if (!this.modelKey.optionalData().contains(this)) {
+        if (this.modelKey != null && !this.modelKey.optionalData().contains(this)) {
             this.modelKey.optionalData().add(this);
         }
         return this;
@@ -47,7 +47,11 @@ public class Dockable extends BehaviorDataBase implements Serializable {
     public String toString() {
         final StringBuilder sb = new StringBuilder();
         sb.append(getClass().getSimpleName()).append(" [");
-        sb.append(this.name).append(" ").append(this.modelKey.key()).append("]");
+        sb.append(this.name);
+        if (this.modelKey != null) {
+            sb.append(' ').append(this.modelKey.key());
+        }
+        sb.append(']');
         return sb.toString();
     }
 
