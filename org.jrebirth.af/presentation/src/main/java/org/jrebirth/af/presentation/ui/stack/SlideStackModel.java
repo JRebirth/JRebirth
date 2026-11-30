@@ -17,7 +17,10 @@
  */
 package org.jrebirth.af.presentation.ui.stack;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import javafx.animation.Animation;
@@ -33,6 +36,7 @@ import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.core.key.Key;
 import org.jrebirth.af.core.ui.AbstractBaseModel;
 import org.jrebirth.af.core.ui.DefaultModel;
+import org.jrebirth.af.presentation.model.Presentation;
 import org.jrebirth.af.presentation.model.Slide;
 import org.jrebirth.af.presentation.service.PresentationService;
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel.SlideFlow;
@@ -54,6 +58,9 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
     /** The class logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(SlideStackModel.class);
 
+    /** Node property flagging that the menu reset listener is already registered. */
+    private static final String MENU_LISTENER_KEY = SlideStackModel.class.getName() + ".menuListener";
+
     /** The Current Slide Position. */
     private int slidePosition;
 
@@ -71,7 +78,11 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
 
     private ParallelTransition slideAnimation;
 
-    // private final Map<String, Double> animationRate = new HashMap<>();
+    /** The slides of the presentation, resolved once. */
+    private List<Slide> slides = Collections.emptyList();
+
+    /** Slide model classes already resolved, keyed by class name. */
+    private final Map<String, Class<Model>> modelClasses = new HashMap<>();
 
     /**
      * @return Returns the menuShown.
@@ -86,10 +97,13 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
     @Override
     protected void initModel() {
         // Load the Presentation content
-        final List<Slide> slideList = getPresentationService().getPresentation().getSlides().getSlide();
-        if (!slideList.isEmpty()) {
+        final Presentation presentation = getPresentationService().getPresentation();
+        if (presentation != null && presentation.getSlides() != null) {
+            this.slides = presentation.getSlides().getSlide();
+        }
+        if (!this.slides.isEmpty()) {
             this.slidePosition = 0;
-            displaySlide(slideList.get(this.slidePosition), false);
+            displaySlide(this.slides.get(this.slidePosition), false);
         }
     }
 
@@ -141,36 +155,23 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
     @SuppressWarnings("unchecked")
     private void displaySlide(final Slide slide, final boolean isReverse) {
         synchronized (this) {
+            if (slide == null || slide == this.selectedSlide) {
+                return;
+            }
             try {
 
-                LOGGER.trace("Display slide N°" + slide.getPage() + " reverse=" + isReverse);
+                LOGGER.trace("Display slide N°{} reverse={}", slide.getPage(), isReverse);
 
-                SlideModel<SlideStep> previousSlideModel = null;
+                final SlideModel<SlideStep> previousSlideModel = this.selectedSlideModel;
 
-                if (this.selectedSlide != null) {
-                    final Class<Model> previousClass = (Class<Model>) (this.selectedSlide.getModelClass() == null
-                            ? Class.forName(getPresentationService().getPresentation().getSlides().getDefaultModelClass())
-                            : Class.forName(this.selectedSlide.getModelClass()));
-
-                    previousSlideModel = (SlideModel<SlideStep>) getModel(previousClass, this.selectedSlide);
-                }
-
-                // Define the slide number
-                // slide.setPage(this.slidePosition);
-
-                final Class<Model> nextClass = (Class<Model>) (slide.getModelClass() == null
-                        ? Class.forName(getPresentationService().getPresentation().getSlides().getDefaultModelClass())
-                        : Class.forName(slide.getModelClass()));
-                this.selectedSlideModel = (SlideModel<SlideStep>) getModel(nextClass, slide);
+                this.selectedSlideModel = (SlideModel<SlideStep>) getModel(resolveModelClass(slide), slide);
 
                 // Add the new slide to the stack
                 if (!view().node().getChildren().contains(this.selectedSlideModel.node())) {
                     view().node().getChildren().add(this.selectedSlideModel.node());
                 }
 
-                // final String animationKey = isReverse ? this.slidePosition + "_" + (this.slidePosition + 1) : this.slidePosition - 1 + "_" + this.slidePosition;
-
-                // Play the animation<
+                // Play the animation
                 this.slideAnimation = buildSlideTransition(isReverse, previousSlideModel, this.selectedSlideModel);
 
                 this.selectedSlideModel.setCurrentFlow(isReverse ? SlideFlow.backward : SlideFlow.forward);
@@ -187,14 +188,36 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
                 // Store the new default slide
                 this.selectedSlide = slide;
 
-                // Define the current position
-                // setSlidePosition(slide.getPage().intValue());
-
             } catch (final ClassNotFoundException e) {
                 LOGGER.error("Error while loading a slide", e);
             }
         }
 
+    }
+
+    /**
+     * Resolve the model class of a slide, falling back to the presentation default model class.
+     *
+     * @param slide the slide to display
+     *
+     * @return the slide model class
+     *
+     * @throws ClassNotFoundException if the class cannot be loaded
+     */
+    @SuppressWarnings("unchecked")
+    private Class<Model> resolveModelClass(final Slide slide) throws ClassNotFoundException {
+        final String className = slide.getModelClass() == null
+                ? getPresentationService().getPresentation().getSlides().getDefaultModelClass()
+                : slide.getModelClass();
+        if (className == null) {
+            throw new ClassNotFoundException("No modelClass for slide " + slide.getPage() + " and no defaultModelClass");
+        }
+        Class<Model> modelClass = this.modelClasses.get(className);
+        if (modelClass == null) {
+            modelClass = (Class<Model>) Class.forName(className);
+            this.modelClasses.put(className, modelClass);
+        }
+        return modelClass;
     }
 
     /**
@@ -215,23 +238,17 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
                 slideAnimation.getChildren().add(a);
             }
         }
-        if (this.selectedSlideModel != null) {
-            final Animation a = isReverse ? this.selectedSlideModel.getHideAnimation() : this.selectedSlideModel.getShowAnimation();
+        if (selectedSlideModel != null) {
+            final Animation a = isReverse ? selectedSlideModel.getHideAnimation() : selectedSlideModel.getShowAnimation();
             if (a != null) {
                 slideAnimation.getChildren().add(a);
             }
         }
 
-        final SlideModel<SlideStep> csm = selectedSlideModel;
-        // final SlideModel<SlideStep> psm = previousSlideModel;
         slideAnimation.setOnFinished(new javafx.event.EventHandler<ActionEvent>() {
 
             @Override
             public void handle(final ActionEvent arg0) {
-                // // Hide previous slide
-                // if (psm != null) {
-                // getView().getRootNode().getChildren().removeAll(psm.getRootNode());
-                // }
 
                 // FIX ME NOT APPROPRIATED !!!
                 if (previousSlideModel instanceof AbstractBaseModel) {
@@ -242,14 +259,9 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
                 }
 
                 // Hide all other slides
-                if (csm != null) {
-                    Node node;
-                    for (int i = view().node().getChildren().size() - 1; i >= 0; i--) {
-                        node = view().node().getChildren().get(i);
-                        if (csm.node() != node) {
-                            view().node().getChildren().remove(node);
-                        }
-                    }
+                if (selectedSlideModel != null) {
+                    final Node current = selectedSlideModel.node();
+                    view().node().getChildren().removeIf(node -> node != current);
                 }
             }
         });
@@ -272,7 +284,7 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
 
     public boolean isReadyForSlideUpdate(final boolean isReverse) {
         synchronized (this) {
-            if (this.slideAnimation.getStatus() == Animation.Status.RUNNING) {
+            if (this.slideAnimation != null && this.slideAnimation.getStatus() == Animation.Status.RUNNING) {
 
                 this.slideAnimation.setRate(isReverse ? -4 : 4);
 
@@ -294,11 +306,14 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
      */
     public void next(final boolean skipSlideStep) {
         synchronized (this) {
+            if (this.selectedSlideModel == null) {
+                return;
+            }
             // Try to display the next slide step first
             // If no slide step is remaining, display the next slide
-            if (skipSlideStep || this.selectedSlideModel.nextStep() && this.slidePosition < getPresentationService().getPresentation().getSlides().getSlide().size() - 1) {
-                this.slidePosition = Math.min(this.slidePosition + 1, getPresentationService().getPresentation().getSlides().getSlide().size() - 1);
-                displaySlide(getPresentationService().getPresentation().getSlides().getSlide().get(this.slidePosition), false);
+            if ((skipSlideStep || this.selectedSlideModel.nextStep()) && this.slidePosition < this.slides.size() - 1) {
+                this.slidePosition++;
+                displaySlide(this.slides.get(this.slidePosition), false);
             }
         }
     }
@@ -308,18 +323,31 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
      */
     public void previous(final boolean skipSlideStep) {
         synchronized (this) {
+            if (this.selectedSlideModel == null) {
+                return;
+            }
             // Try to display the previous slide step first
             // If no slide step is remaining, display the previous slide
-            if (skipSlideStep || this.selectedSlideModel.previousStep() && this.slidePosition > 0) {
-                this.slidePosition = Math.max(this.slidePosition - 1, 0);
-                displaySlide(getPresentationService().getPresentation().getSlides().getSlide().get(this.slidePosition), !skipSlideStep);
+            if ((skipSlideStep || this.selectedSlideModel.previousStep()) && this.slidePosition > 0) {
+                this.slidePosition--;
+                displaySlide(this.slides.get(this.slidePosition), !skipSlideStep);
             }
         }
     }
 
+    /**
+     * Go to the given slide.
+     *
+     * @param slide the slide to display, ignored if null or already displayed
+     */
     public void gotoSlide(final Slide slide) {
-        this.slidePosition = slide.getPage();
-        displaySlide(slide, false);
+        synchronized (this) {
+            final int position = slide == null ? -1 : this.slides.indexOf(slide);
+            if (position >= 0 && slide != this.selectedSlide) {
+                this.slidePosition = position;
+                displaySlide(slide, false);
+            }
+        }
     }
 
     /**
@@ -327,17 +355,20 @@ public final class SlideStackModel extends DefaultModel<SlideStackModel, SlideSt
      */
     public void showSlideMenu() {
         synchronized (this) {
-            if (!this.menuShown.getAndSet(true)) {
+            if (this.selectedSlide != null && !this.menuShown.getAndSet(true)) {
                 final SlideMenuModel smm = getModel(Key.create(SlideMenuModel.class, this.selectedSlide));
 
                 StackPane.setAlignment(smm.node(), Pos.CENTER);
-                view().node().getChildren().add(smm.node());
 
-                smm.node().parentProperty().addListener((observable, oldValue, newValue) -> {
-                    if (newValue == null) {
-                        this.menuShown.set(false);
-                    }
-                });
+                // Menu models are cached per slide, register the reset listener only once per menu node
+                if (smm.node().getProperties().putIfAbsent(MENU_LISTENER_KEY, Boolean.TRUE) == null) {
+                    smm.node().parentProperty().addListener((observable, oldValue, newValue) -> {
+                        if (newValue == null) {
+                            this.menuShown.set(false);
+                        }
+                    });
+                }
+                view().node().getChildren().add(smm.node());
             }
         }
     }

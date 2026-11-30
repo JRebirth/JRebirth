@@ -35,8 +35,9 @@ public final class ShowNextSlideCommand extends DefaultUICommand {
      */
     @Override
     protected void perform(final Wave wave) {
-        if (getModel(SlideStackModel.class).isReadyForSlideUpdate(false)) {
-            getModel(SlideStackModel.class).next(wave.get(PrezWaves.SKIP_SLIDE_STEP));
+        final SlideStackModel stackModel = getModel(SlideStackModel.class);
+        if (stackModel.isReadyForSlideUpdate(false)) {
+            stackModel.next(Boolean.TRUE.equals(wave.get(PrezWaves.SKIP_SLIDE_STEP)));
         }
     }
 
