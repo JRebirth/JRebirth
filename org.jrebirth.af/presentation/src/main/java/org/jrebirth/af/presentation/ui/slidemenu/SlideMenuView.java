@@ -75,11 +75,14 @@ public final class SlideMenuView extends DefaultView<SlideMenuModel, ListView<Sl
         node().getSelectionModel().select(model().object());
         node().scrollTo(model().object());
 
-        node().getSelectionModel().selectedItemProperty().addListener(
-                                                                             (final ObservableValue<? extends Slide> ov, final Slide old_val, final Slide new_val) -> {
-                                                                                 model().callCommand(ShowSlideCommand.class, WBuilder.waveData(PrezWaves.SLIDE, new_val));
-                                                                                 ((Pane) node().getParent()).getChildren().remove(node());
-                                                                             });
+        node().getSelectionModel().selectedItemProperty().addListener((final ObservableValue<? extends Slide> ov, final Slide oldVal, final Slide newVal) -> {
+            if (newVal != null) {
+                model().callCommand(ShowSlideCommand.class, WBuilder.waveData(PrezWaves.SLIDE, newVal));
+            }
+            if (node().getParent() instanceof Pane) {
+                ((Pane) node().getParent()).getChildren().remove(node());
+            }
+        });
 
         node().setCellFactory(list -> {
             return new ListCell<Slide>() {
