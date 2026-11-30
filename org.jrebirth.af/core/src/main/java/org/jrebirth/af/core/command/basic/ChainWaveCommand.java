@@ -54,11 +54,16 @@ public class ChainWaveCommand extends DefaultCommand implements WaveListener {
     @Override
     protected void perform(final Wave wave) {
 
-        // The first time we store the list of wave to run into the command field
-        if (this.index == 0) {
+        this.index = 0;
+        this.waveList = wave.get(JRebirthWaves.CHAINED_WAVES);
+        this.sourceWave = wave;
 
-            this.waveList = wave.get(JRebirthWaves.CHAINED_WAVES);
-            this.sourceWave = wave;
+        if (this.waveList == null || this.waveList.isEmpty()) {
+            if (CoreParameters.DEVELOPER_MODE.get()) {
+                throw new CoreRuntimeException("ChainWaveCommand requires CHAINED_WAVES wave data");
+            }
+            fireHandled(this.sourceWave);
+            return;
         }
 
         unqueueWaves();

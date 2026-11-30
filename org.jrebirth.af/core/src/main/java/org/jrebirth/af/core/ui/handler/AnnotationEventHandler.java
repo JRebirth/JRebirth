@@ -198,13 +198,22 @@ public class AnnotationEventHandler<E extends Event> extends AbstractNamedEventH
     private void callMethod(final String methodName, final Event event) {
         final Class<?> ctrlClass = this.callbackObject.getClass();
 
-        try {
-            final Method method = ctrlClass.getDeclaredMethod(methodName, event.getClass());
-
-            ClassUtility.callMethod(method, this.callbackObject, event);
-
-        } catch (NoSuchMethodException | SecurityException | IllegalArgumentException | CoreException e) {
-            LOGGER.log(EVENT_HANDLING_IMPOSSIBLE, e);
+        Method method = null;
+        for (Class<?> eventClass = event.getClass(); method == null && eventClass != null; eventClass = eventClass.getSuperclass()) {
+            try {
+                method = ctrlClass.getDeclaredMethod(methodName, eventClass);
+            } catch (NoSuchMethodException e) {
+                method = null;
+            }
+        }
+        if (method != null) {
+            try {
+                ClassUtility.callMethod(method, this.callbackObject, event);
+            } catch (SecurityException | IllegalArgumentException | CoreException e) {
+                LOGGER.log(EVENT_HANDLING_IMPOSSIBLE, e);
+            }
+        } else {
+            LOGGER.log(EVENT_HANDLING_IMPOSSIBLE, new NoSuchMethodException(methodName + " for " + event.getClass()));
         }
 
     }

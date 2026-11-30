@@ -140,6 +140,9 @@ public class TabbedPaneView extends DefaultView<TabbedPaneModel, BorderPane, Tab
         node().setRight(null);
 
         initButtonBar();
+        for (final ToggleButton button : this.buttonByTab.values()) {
+            controller().initTabEventHandler(button);
+        }
     }
 
     /**
@@ -236,7 +239,10 @@ public class TabbedPaneView extends DefaultView<TabbedPaneModel, BorderPane, Tab
     public SequentialTransition removeTab(final List<Dockable> tabs) {
         final SequentialTransition seq = new SequentialTransition();
         for (final Dockable tab : tabs) {
-            final ToggleButton b = this.buttonByTab.get(tab.name());
+            final ToggleButton b = this.buttonByTab.remove(tab.name());
+            if (b == null) {
+                continue;
+            }
 
             final ScaleTransition st = new ScaleTransition(Duration.millis(600));
             st.setNode(b);
@@ -256,9 +262,11 @@ public class TabbedPaneView extends DefaultView<TabbedPaneModel, BorderPane, Tab
      * @param t the t
      */
     void selectTab(final Dockable t) {
+        if (t == null || t.modelKey() == null) {
+            return;
+        }
         // Remove all previously displayed children
         this.stackPane.getChildren().clear();
-        //
         this.stackPane.getChildren().add(model().getModel(t.modelKey()).node());
     }
 

@@ -250,10 +250,12 @@ public abstract class AbstractFacade<R extends FacadeReady<R>> extends AbstractG
     public <E extends R> List<E> retrieveFilter(final UniqueKey<E> uniqueKey) {
 
         // TODO evaluate performances !!!!!
-        return (List<E>) this.componentMap.entrySet().stream()
-                                          .filter(entry -> entry.getKey().classField() == uniqueKey.classField())
-                                          .flatMap(s -> s.getValue().stream())
-                                          .collect(Collectors.toList());
+        synchronized (this.componentMap) {
+            return (List<E>) this.componentMap.entrySet().stream()
+                                              .filter(entry -> entry.getKey().classField() == uniqueKey.classField())
+                                              .flatMap(s -> s.getValue().stream())
+                                              .collect(Collectors.toList());
+        }
 
     }
 

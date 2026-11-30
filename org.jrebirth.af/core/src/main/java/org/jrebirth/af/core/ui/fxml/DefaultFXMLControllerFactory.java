@@ -1,5 +1,6 @@
 package org.jrebirth.af.core.ui.fxml;
 
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.api.log.JRLogger;
 import org.jrebirth.af.api.ui.Model;
 import org.jrebirth.af.api.ui.View;
@@ -22,16 +23,14 @@ public class DefaultFXMLControllerFactory extends AbstractFXMLControllerFactory 
     @SuppressWarnings("unchecked")
     @Override
     public Object call(final Class<?> controllerClass) {
-        FXMLController<Model, View<Model, ?, ?>> controller = null;
         try {
-
-            controller = (FXMLController<Model, View<Model, ?, ?>>) controllerClass.newInstance();
+            final FXMLController<Model, View<Model, ?, ?>> controller =
+                    (FXMLController<Model, View<Model, ?, ?>>) controllerClass.getDeclaredConstructor().newInstance();
             controller.model(relatedModel());
-
-        } catch (InstantiationException | IllegalAccessException e) {
+            return controller;
+        } catch (ReflectiveOperationException e) {
             LOGGER.log(FXMLMessages.DEFAULT_CTRLR_CREATION_ERROR, e, e.getMessage());
+            throw new CoreRuntimeException("Cannot instantiate FXML controller " + controllerClass.getName(), e);
         }
-
-        return controller;
     }
 }

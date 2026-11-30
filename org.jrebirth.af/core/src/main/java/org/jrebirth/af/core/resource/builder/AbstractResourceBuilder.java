@@ -18,6 +18,7 @@
 package org.jrebirth.af.core.resource.builder;
 
 import java.lang.ref.SoftReference;
+import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -41,13 +42,13 @@ import org.jrebirth.af.core.resource.provided.parameter.CoreParameters;
 public abstract class AbstractResourceBuilder<I extends ResourceItem<?, ?, ?>, P extends ResourceParams, R> implements ResourceBuilder<I, P, R> {
 
     /** The resource weak Map. */
-    private final Map<I, P> paramsMap = new WeakHashMap<>();
+    private final Map<I, P> paramsMap = Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * The resource weak Map.<br />
      * SoftReference can be kept longer in memory depending on the -client or -server jvm argument and on Xms and Xms values.
      */
-    protected final Map<String, SoftReference<R>> resourceMap = new WeakHashMap<>();
+    protected final Map<String, SoftReference<R>> resourceMap = Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * {@inheritDoc}

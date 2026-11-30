@@ -59,8 +59,16 @@ public enum ImageExtension {
         final ImageExtension ext = ImageExtension.NONE;
 
         if (imageExtension != null && !imageExtension.isEmpty()) {
+            String normalized = imageExtension.trim();
+            if (normalized.startsWith(".")) {
+                normalized = normalized.substring(1);
+            }
+            normalized = normalized.toUpperCase();
+            if ("JPEG".equals(normalized)) {
+                normalized = "JPG";
+            }
             try {
-                return ImageExtension.valueOf(imageExtension.toUpperCase());
+                return ImageExtension.valueOf(normalized);
             } catch (final IllegalArgumentException e) {
                 // Silently catch trouble and return the NONE image extension
             }

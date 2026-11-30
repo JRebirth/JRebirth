@@ -83,9 +83,10 @@ public abstract class AbstractBaseParams implements ResourceParams {
 
         // Iterate over each field that is a JavaFX Property
         for (final Field field : this.getClass().getDeclaredFields()) {
-            if (Property.class.isAssignableFrom(field.getDeclaringClass())) {
+            if (Property.class.isAssignableFrom(field.getType())) {
 
                 try {
+                    field.setAccessible(true);
                     ((Property<Object>) field.get(this)).addListener(changeListener);
                 } catch (IllegalArgumentException | IllegalAccessException e) {
                     LOGGER.error("Cannot access to property " + field.getName() + " of class " + this.getClass(), e);
@@ -122,7 +123,7 @@ public abstract class AbstractBaseParams implements ResourceParams {
             final StringBuilder sb = new StringBuilder();
 
             for (int i = 0; i < getFieldValues().size(); i++) {
-                sb.append(getFieldValues().get(i).toString());
+                sb.append(String.valueOf(getFieldValues().get(i)));
                 if (i < getFieldValues().size() - 1) {
                     sb.append(PARAMETER_SEPARATOR);
                 }

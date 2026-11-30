@@ -19,6 +19,7 @@ package org.jrebirth.af.core.facade;
 
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The class <strong>NamedThreadBuilder</strong>.
@@ -28,7 +29,7 @@ import java.util.concurrent.ThreadFactory;
 public class NamedThreadBuilder implements ThreadFactory {
 
     /** The number of the pooled thread. */
-    private int poolIndex = 1;
+    private final AtomicInteger poolIndex = new AtomicInteger(1);
 
     /** The base name of created thread. */
     private final String baseName;
@@ -52,7 +53,7 @@ public class NamedThreadBuilder implements ThreadFactory {
      */
     @Override
     public Thread newThread(final Runnable r) {
-        final String pooledThreadName = this.baseName + this.poolIndex++;
+        final String pooledThreadName = this.baseName + this.poolIndex.getAndIncrement();
         final Thread thread = new Thread(r, pooledThreadName);
         thread.setUncaughtExceptionHandler(this.uncaughtExceptionHandler);
         // FIXME Cannot be used !!! see JRebirthThread.runNow method which will catch exceptions

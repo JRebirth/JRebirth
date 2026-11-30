@@ -233,11 +233,14 @@ public class NotifierBase extends AbstractGlobalReady implements Notifier, LinkM
                 showModelCommandClass = ShowModelCommand.class;
             }
 
-            callCommand(WBuilder.callCommand(showModelCommandClass)
-                                // Add all extra wave beans
-                                .waveBeanList(wave.getData(JRebirthWaves.EXTRA_WAVE_BEANS).value())
-                                // Add also DisplayModel Wave Bean
-                                .waveBean(displayModelWaveBean));
+            final var showModelBuilder = WBuilder.callCommand(showModelCommandClass)
+                                                 .waveBean(displayModelWaveBean);
+            if (wave.contains(JRebirthWaves.EXTRA_WAVE_BEANS)) {
+                showModelBuilder.waveBeanList(wave.getData(JRebirthWaves.EXTRA_WAVE_BEANS).value());
+            } else {
+                showModelBuilder.waveBeanList(wave.waveBeanList());
+            }
+            callCommand(showModelBuilder);
         }
     }
 

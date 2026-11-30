@@ -22,6 +22,7 @@ import java.util.Map;
 
 import org.jrebirth.af.api.component.basic.Component;
 import org.jrebirth.af.api.component.basic.InnerComponent;
+import org.jrebirth.af.core.key.Key;
 
 /**
  * The interface <strong>InnerComponentEnum</strong>.
@@ -42,7 +43,7 @@ public interface InnerComponentEnum {
      * @param keyPart the key part
      */
     default <C extends Component<C>> void set(final Class<C> clazz, final Object[] optionalData, final Object... keyPart) {
-        map.put(this, CBuilder.innerComponent(clazz, keyPart));
+        map.put(this, CBuilder.innerComponent(Key.create(clazz, optionalData, keyPart)));
     }
 
     /**

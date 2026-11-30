@@ -5,7 +5,6 @@ import org.jrebirth.af.api.ui.Model;
 import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.component.ui.beans.PartConfig;
 import org.jrebirth.af.component.ui.dock.DockPaneModel;
-import org.jrebirth.af.component.ui.tab.TabbedPaneModel;
 import org.jrebirth.af.core.command.single.ui.DefaultUIBeanCommand;
 import org.jrebirth.af.core.exception.CommandException;
 import org.jrebirth.af.core.wave.WBuilder;
@@ -46,12 +45,12 @@ public class RemoveDockCommand extends DefaultUIBeanCommand<DockWaveBean> {
     private void sendWaveToTabModel(final Wave wave, final Model model) {
 
         sendWave(WBuilder.wave()
-                         .waveType(TabbedPaneModel.ADD)
-                         .componentClass(TabbedPaneModel.class)
-                         .addDatas(WBuilder.waveData(DockPaneModel.DOCK_KEY, waveBean(wave).dockHolderKey())
-        // ,
-        // Builders.waveData(DockModel.MODEL, model )
-        ));
+                         .waveType(DockPaneModel.REMOVE)
+                         .componentClass(DockPaneModel.class)
+                         .addDatas(
+                                   WBuilder.waveData(DockPaneModel.DOCK_KEY, waveBean(wave).dockConfig().id()),
+                                   WBuilder.waveData(DockPaneModel.MODEL, model)
+                         ));
 
         // getModel(TabModel.class, getWaveBean(wave).dockConfig()).addTab(model, wave);
     }

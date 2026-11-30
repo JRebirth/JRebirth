@@ -173,6 +173,8 @@ public final class JRebirthThread extends Thread implements ConcurrentMessages {
                     }
                 }
             } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+                this.infiniteLoop.set(false);
                 LOGGER.error(JIT_ERROR, e);
             }
         }

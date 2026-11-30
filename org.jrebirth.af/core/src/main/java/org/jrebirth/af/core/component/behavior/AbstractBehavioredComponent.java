@@ -68,7 +68,7 @@ public abstract class AbstractBehavioredComponent<C extends BehavioredComponent<
 
                 addBehavior((BehaviorData) data);
 
-            } else if (data instanceof Class && ((Class<?>) data).isAssignableFrom(Behavior.class)) {
+            } else if (data instanceof Class && Behavior.class.isAssignableFrom((Class<?>) data)) {
 
                 addBehavior((Class<Behavior<BehaviorData, ?>>) data);
 
@@ -158,6 +158,9 @@ public abstract class AbstractBehavioredComponent<C extends BehavioredComponent<
      */
     @Override
     public <BA extends BehaviorAware> List<BA> getBehaviorsAware(final Class<BA> awareClass) {
+        if (this.behaviors == null) {
+            return List.of();
+        }
         return this.behaviors.values().stream()
                              .flatMap(List::stream)
                              .filter(b -> awareClass.isAssignableFrom(b.getClass()))

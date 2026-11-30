@@ -17,6 +17,8 @@
  */
 package org.jrebirth.af.core.resource.font;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 
@@ -148,13 +150,13 @@ public final class FontBuilder extends AbstractVariantResourceBuilder<FontItem, 
                 fontName = /*fontPath +*/ transformFontName(fontParams.name().name()) + "." + fontParams.extension();
 
                 LOGGER.trace("Try to load Transformed Font  {}", fontName);
-                font = Font.loadFont(ModuleUtility.getResourceAsStream(fontItem, fontPath, fontName), fontParams.size());
+                font = loadFont(fontItem, fontPath, fontName, fontParams.size());
 
                 // The font name contains '_' in its file name to replace ' '
                 if (font == null) {
                     fontName = /*fontPath +*/ fontParams.name().name() + "." + fontParams.extension();
                     LOGGER.trace("Try to load Raw Font  {}", fontName);
-                    font = Font.loadFont(ModuleUtility.getResourceAsStream(fontItem, fontPath, fontName), fontParams.size());
+                    font = loadFont(fontItem, fontPath, fontName, fontParams.size());
 
                     if (font != null) {
                         // Raw font has been loaded
@@ -171,6 +173,18 @@ public final class FontBuilder extends AbstractVariantResourceBuilder<FontItem, 
                 // Neither transformed nor raw font has been loaded (with or without '_')
                 LOGGER.error("Font : {} not found into base folder: {}", fontParams.name().name() + "." + fontParams.extension(), ResourceParameters.FONT_FOLDER.get());
             }
+        }
+    }
+
+    private static Font loadFont(final FontItem fontItem, final String fontPath, final String fontName, final double size) {
+        try (InputStream fontStream = ModuleUtility.getResourceAsStream(fontItem, fontPath, fontName)) {
+            if (fontStream == null) {
+                return null;
+            }
+            return Font.loadFont(fontStream, size);
+        } catch (final IOException e) {
+            LOGGER.error("Error closing font stream for {}", fontName, e);
+            return null;
         }
     }
 

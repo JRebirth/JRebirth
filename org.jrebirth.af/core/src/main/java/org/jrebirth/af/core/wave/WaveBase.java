@@ -220,7 +220,9 @@ public class WaveBase implements Wave, LinkMessages {
     @Override
     public Wave relatedWave(final Wave relatedWave) {
         this.relatedWave = relatedWave;
-        this.relatedWave.isRelated(true);
+        if (this.relatedWave != null) {
+            this.relatedWave.isRelated(true);
+        }
         return this;
     }
 
@@ -344,7 +346,10 @@ public class WaveBase implements Wave, LinkMessages {
 
             final Object o = Stream.of(wb.getClass().getDeclaredFields())
                                    .filter(f -> waveItem.name().equals(f.getName()))
-                                   .map(f -> ClassUtility.getFieldValue(f, wb)).findFirst().get();
+                                   .map(f -> ClassUtility.getFieldValue(f, wb)).findFirst().orElse(null);
+            if (o == null) {
+                continue;
+            }
             if (o != null) {
                 return o;
             }
@@ -357,7 +362,7 @@ public class WaveBase implements Wave, LinkMessages {
      */
     @Override
     public boolean containsNotNull(final WaveItem<?> waveItem) {
-        return contains(waveItem) && getData(waveItem).value() != null;
+        return get(waveItem) != null;
     }
 
     /**

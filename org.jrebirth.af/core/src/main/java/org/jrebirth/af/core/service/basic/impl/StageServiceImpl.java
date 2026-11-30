@@ -47,7 +47,7 @@ public class StageServiceImpl extends DefaultService implements StageService {
     private static final Logger LOGGER = LoggerFactory.getLogger(StageServiceImpl.class);
 
     /** The map that stores all stages. */
-    private final Map<String, Stage> stageMap = new HashMap<>();
+    private final Map<String, Stage> stageMap = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * {@inheritDoc}
@@ -149,7 +149,12 @@ public class StageServiceImpl extends DefaultService implements StageService {
     public void doCloseStage(final Wave wave) {
         final String stageKey = getWaveBean(wave).stageKey();
 
-        Platform.runLater(() -> this.stageMap.get(stageKey).close());
+        Platform.runLater(() -> {
+            final Stage stage = this.stageMap.get(stageKey);
+            if (stage != null) {
+                stage.close();
+            }
+        });
     }
 
     /**
@@ -159,9 +164,12 @@ public class StageServiceImpl extends DefaultService implements StageService {
     public void doDestroyStage(final Wave wave) {
         final String stageKey = getWaveBean(wave).stageKey();
 
-        Platform.runLater(() -> this.stageMap.get(stageKey).close());
-
-        this.stageMap.remove(stageKey);
+        Platform.runLater(() -> {
+            final Stage stage = this.stageMap.remove(stageKey);
+            if (stage != null) {
+                stage.close();
+            }
+        });
     }
 
     /**

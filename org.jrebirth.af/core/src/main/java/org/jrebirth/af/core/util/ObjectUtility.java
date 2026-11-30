@@ -70,6 +70,9 @@ public final class ObjectUtility {
      * @return a new string with a first character lower cased
      */
     public static String lowerFirstChar(final String upperCasedString) {
+        if (upperCasedString == null || upperCasedString.isEmpty()) {
+            return upperCasedString;
+        }
         return upperCasedString.substring(0, 1).toLowerCase(Locale.getDefault()) + upperCasedString.substring(1);
     }
 

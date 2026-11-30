@@ -25,11 +25,19 @@ module org.jrebirth.af.component {
     opens org.jrebirth.af.component.ui.dock to org.jrebirth.af.core;
     opens org.jrebirth.af.component.ui.stack to org.jrebirth.af.core;
     opens org.jrebirth.af.component.ui.workbench to org.jrebirth.af.core;
-    
+    opens org.jrebirth.af.component.command.dock to org.jrebirth.af.core;
+    opens org.jrebirth.af.component.command.tab to org.jrebirth.af.core;
+    opens org.jrebirth.af.component.command.snapshot to org.jrebirth.af.core;
+    opens org.jrebirth.af.component.behavior.dockable.impl to org.jrebirth.af.core;
+    opens org.jrebirth.af.component.behavior.swipable.impl to org.jrebirth.af.core;
+
+    provides org.jrebirth.af.api.module.ModuleStarter with org.jrebirth.af.component.ComponentModuleStarter;
+
     // Preloader is optionally used by application at startup
     requires org.jrebirth.af.preloader;
+    requires org.jrebirth.af.api;
     requires org.jrebirth.af.core;
-	requires javafx.graphics;
+    requires javafx.graphics;
     
     
 }

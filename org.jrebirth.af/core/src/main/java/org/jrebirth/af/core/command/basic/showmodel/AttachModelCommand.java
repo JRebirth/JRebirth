@@ -19,6 +19,7 @@ package org.jrebirth.af.core.command.basic.showmodel;
 
 import javafx.scene.Node;
 
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.api.wave.Wave;
 import org.jrebirth.af.core.command.single.ui.DefaultUIBeanCommand;
 
@@ -40,6 +41,11 @@ public class AttachModelCommand extends DefaultUIBeanCommand<DisplayModelWaveBea
      */
     @Override
     protected void perform(final Wave wave) {
+
+        if (waveBean(wave) == null || waveBean(wave).showModel() == null) {
+            throw new org.jrebirth.af.api.exception.CoreRuntimeException(
+                    "AttachModelCommand requires a prepared show model");
+        }
 
         // final Pane parentNode = getWaveBean(wave).getParentNode();
         final Node createdNode = waveBean(wave).showModel().node();

@@ -112,7 +112,7 @@ public final class CheckerUtility implements UtilMessages {
 
         final Type[] mParams = method.getGenericParameterTypes();
 
-        if (wParams.isEmpty() && Wave.class.isAssignableFrom(ClassUtility.getClassFromType(mParams[0]))) {
+        if (mParams.length >= 1 && wParams.isEmpty() && Wave.class.isAssignableFrom(ClassUtility.getClassFromType(mParams[0]))) {
             isCompliant = true;
         } else if (mParams.length - 1 == wParams.size()) {
 

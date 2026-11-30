@@ -17,6 +17,7 @@
  */
 package org.jrebirth.af.core.command.ref;
 
+import org.jrebirth.af.api.exception.CoreRuntimeException;
 import org.jrebirth.af.api.command.ref.CommandRunner;
 import org.jrebirth.af.api.command.ref.CommandWaveRunner;
 import org.jrebirth.af.api.wave.Wave;
@@ -50,6 +51,9 @@ public class RefCommand extends AbstractSingleCommand<WaveBean> {
         // SingleRef ref = (SingleRef) keyPart;
 
         final SingleRef ref = getKeyPart(SingleRef.class);
+        if (ref == null) {
+            return;
+        }
         // runnerList.add(ref.runner());
         this.commandRunner = ref.run();
         this.commandWaveRunner = ref.runWave();
@@ -67,6 +71,10 @@ public class RefCommand extends AbstractSingleCommand<WaveBean> {
      */
     @Override
     protected void perform(final Wave wave) throws CommandException {
+
+        if (this.commandRunner == null && this.commandWaveRunner == null) {
+            throw new CoreRuntimeException("RefCommand has no runner configured for key " + key());
+        }
 
         // for(Runner runner : runnerList){
         if (this.commandRunner != null) {

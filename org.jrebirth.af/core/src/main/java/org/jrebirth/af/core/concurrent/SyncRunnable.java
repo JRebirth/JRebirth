@@ -17,6 +17,7 @@
  */
 package org.jrebirth.af.core.concurrent;
 
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jrebirth.af.api.concurrent.JRebirthRunnable;
@@ -38,6 +39,9 @@ public class SyncRunnable implements JRebirthRunnable {
     /** The bullet-proof flag taht indicates if the runnable has finished. */
     private final AtomicBoolean hasRun = new AtomicBoolean(false);
 
+    /** Fixed creation time for stable priority queue ordering. */
+    private final Instant creationTime = Instant.now();
+
     /**
      * Instantiates a new sync runnable.
      *
@@ -53,8 +57,18 @@ public class SyncRunnable implements JRebirthRunnable {
      */
     @Override
     public void run() {
-        this.innerRunnable.run();
-        this.hasRun.set(true);
+        try {
+            this.innerRunnable.run();
+        } catch (final RuntimeException e) {
+            // Task failed but the synchronous caller must still be released via waitEnd().
+        } finally {
+            this.hasRun.set(true);
+        }
+    }
+
+    @Override
+    public Instant creationTime() {
+        return this.creationTime;
     }
 
     /**
@@ -75,6 +89,7 @@ public class SyncRunnable implements JRebirthRunnable {
             try {
                 Thread.sleep(SLEEP_TIME);
             } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
                 break;
             }
             if (System.currentTimeMillis() > start) {

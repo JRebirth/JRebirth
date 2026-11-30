@@ -85,7 +85,7 @@ public class GlobalFacadeBase implements GlobalFacade, FacadeMessages {
     private final IJRebirthThreadPoolExecutor highPriorityExecutorService;
 
     /** The index of JRebirth events. */
-    private int eventSequence;
+    private final java.util.concurrent.atomic.AtomicInteger eventSequence = new java.util.concurrent.atomic.AtomicInteger();
 
     /**
      * Default Constructor. Initialize all facades.
@@ -143,7 +143,7 @@ public class GlobalFacadeBase implements GlobalFacade, FacadeMessages {
     @Override
     public final void trackEvent(final JRebirthEventType eventType, final Class<?> source, final Class<?> target, final String... eventData) {
         if (LOGGER.isInfoEnabled()) {
-            final JRebirthEvent event = new JRebirthEventBase(this.eventSequence++, eventType,
+            final JRebirthEvent event = new JRebirthEventBase(this.eventSequence.getAndIncrement(), eventType,
                                                               source == null ? null : source.getName(),
                                                               target == null ? null : target.getName(), eventData);
             LOGGER.info(JREBIRTH_EVENT, event);
