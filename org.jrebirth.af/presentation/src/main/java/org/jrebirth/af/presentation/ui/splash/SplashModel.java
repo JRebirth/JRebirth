@@ -19,6 +19,7 @@ package org.jrebirth.af.presentation.ui.splash;
 
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
+import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
 
 /**
  * The class <strong>QandAModel</strong>.
@@ -50,7 +51,7 @@ public class SplashModel extends AbstractSlideModel<SplashModel, SplashView, Sli
      * @return the title
      */
     public String getTitle() {
-        return getSlide().getTitle() == null ? "" : getSlide().getTitle().replaceAll("\\\\n", "\n");
+        return getSlide().getTitle() == null ? "" : SlideTextUtility.unescape(getSlide().getTitle());
     }
 
     /**

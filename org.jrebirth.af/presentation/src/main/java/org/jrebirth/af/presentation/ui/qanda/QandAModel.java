@@ -20,6 +20,7 @@ package org.jrebirth.af.presentation.ui.qanda;
 import org.jrebirth.af.presentation.model.SlideContent;
 import org.jrebirth.af.presentation.ui.base.AbstractSlideModel;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
+import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
 
 /**
  * The class <strong>QandAModel</strong>.
@@ -117,7 +118,7 @@ public class QandAModel extends AbstractSlideModel<QandAModel, QandAView, SlideS
     // }
 
     public String formatString(final String source) {
-        return source != null ? source.replaceAll("\\\\n", "\n") : "";
+        return source != null ? SlideTextUtility.unescape(source) : "";
     }
 
     /**

@@ -66,6 +66,7 @@ import org.jrebirth.af.presentation.resources.PrezFonts;
 import org.jrebirth.af.presentation.resources.PrezImages;
 import org.jrebirth.af.presentation.ui.base.AbstractSlideView;
 import org.jrebirth.af.presentation.ui.base.SlideStep;
+import org.jrebirth.af.presentation.ui.base.SlideTextUtility;
 
 /**
  *
@@ -198,21 +199,50 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
      * Show en aempty slide.
      */
     protected void showEmptySlide() {
-        this.subSlides.add(model().getStepPosition(), null);
+        setSubSlide(model().getStepPosition(), null);
     }
 
     /**
-     * Add a subslide node.
+     * Add a subslide node for the current step position.
      *
      * @param defaultSubSlide the subslide node
      */
     private void addSubSlide(final Node defaultSubSlide) {
+        setSubSlide(model().getStepPosition(), defaultSubSlide);
+    }
 
-        this.subSlides.add(model().getStepPosition(), defaultSubSlide);
-        this.slideContent.getChildren().add(defaultSubSlide);
+    /**
+     * Store the subslide node of a step, replacing (and detaching) any node previously built for it.
+     *
+     * @param position the step position
+     * @param subSlide the subslide node, may be null
+     */
+    private void setSubSlide(final int position, final Node subSlide) {
+        while (this.subSlides.size() <= position) {
+            this.subSlides.add(null);
+        }
+        final Node previous = this.subSlides.set(position, subSlide);
+        if (previous != null && previous != subSlide) {
+            this.slideContent.getChildren().remove(previous);
+            if (this.currentSubSlide == previous) {
+                this.currentSubSlide = null;
+            }
+        }
+        if (subSlide != null && subSlide.getParent() != this.slideContent) {
+            this.slideContent.getChildren().add(subSlide);
+            StackPane.setAlignment(subSlide, Pos.CENTER);
+        }
+    }
 
-        StackPane.setAlignment(defaultSubSlide, Pos.CENTER);
-
+    /**
+     * Return the subslide node already built for a step.
+     *
+     * @param position the step position
+     *
+     * @return the subslide node or null if not built yet
+     */
+    private Node getSubSlide(final int position) {
+        return position < this.subSlides.size() ? this.subSlides.get(position) : null;
     }
 
     /**
@@ -270,15 +300,16 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
         headerPane.getStyleClass().add("header");
         headerPane.setLayoutX(0.0);
         headerPane.setLayoutY(0.0);
-        headerPane.minWidth(1024);
-        headerPane.prefWidth(1024);
+        headerPane.setMinWidth(1024);
+        headerPane.setPrefWidth(1024);
         // sp.getStyleClass().add("header");
 
         final Label primaryTitle = new Label();
         // .styleClass("slideTitle")
         primaryTitle.setFont(PrezFonts.SLIDE_TITLE.get());
         primaryTitle.setTextFill(PrezColors.SLIDE_TITLE.get());
-        primaryTitle.setText(model().getSlide().getTitle().replaceAll("\\\\n", "\n").replaceAll("\\\\t", "\t"));
+        final String title = SlideTextUtility.unescape(model().getSlide().getTitle());
+        primaryTitle.setText(title == null ? "" : title);
         primaryTitle.setLayoutX(40);
         primaryTitle.setLayoutY(45);
         // .style("-fx-background-color:#CCCB20")
@@ -441,7 +472,7 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
 
             // Manage the secondary title if any
             if (slideContent.getTitle() != null) {
-                this.secondaryTitle.setText(slideContent.getTitle());
+                this.secondaryTitle.setText(SlideTextUtility.unescape(slideContent.getTitle()));
             }
         }
         return vbox;
@@ -468,7 +499,7 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
                 @Override
                 public void handle(final ActionEvent e) {
                     final ClipboardContent content = new ClipboardContent();
-                    content.putString("http://" + ((Hyperlink) e.getSource()).getText());
+                    content.putString(SlideTextUtility.toUrl(((Hyperlink) e.getSource()).getText()));
                     Clipboard.getSystemClipboard().setContent(content);
                 }
             });
@@ -523,18 +554,11 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
      */
     public void showSlideStep(final SlideStep slideStep) {
 
-        if (this.subSlides.size() >= model().getStepPosition() || this.subSlides.get(model().getStepPosition()) == null) {
+        // Each step content is built once and reused when the step is displayed again
+        if (getSubSlide(model().getStepPosition()) == null) {
             addSubSlide(buildDefaultContent(model().getContent(slideStep)));
         }
-        final Node nextSlide = this.subSlides.get(model().getStepPosition());
-
-        if (this.currentSubSlide == null || nextSlide == null) {
-            // No Animation
-            this.currentSubSlide = nextSlide;
-        } else {
-            performStepAnimation(nextSlide);
-        }
-
+        displaySubSlide(getSubSlide(model().getStepPosition()));
     }
 
     /**
@@ -545,12 +569,23 @@ public abstract class AbstractTemplateView<M extends AbstractTemplateModel<?, ?,
     protected void showCustomSlideStep(final Node node) {
 
         addSubSlide(node);
-        final Node nextSlide = this.subSlides.get(model().getStepPosition());
+        displaySubSlide(getSubSlide(model().getStepPosition()));
+    }
 
+    /**
+     * Display a subslide, with an animation if another one is currently displayed.
+     *
+     * @param nextSlide the subslide to display
+     */
+    private void displaySubSlide(final Node nextSlide) {
         if (this.currentSubSlide == null || nextSlide == null) {
             // No Animation
             this.currentSubSlide = nextSlide;
-        } else {
+            if (nextSlide != null) {
+                nextSlide.setVisible(true);
+                nextSlide.setTranslateY(0);
+            }
+        } else if (nextSlide != this.currentSubSlide) {
             performStepAnimation(nextSlide);
         }
     }
