@@ -50,7 +50,7 @@ One source of truth — no second maintained copy of the same skills elsewhere.
 
 ]]#
 
-#set( $jrRelease = "$jrebirth.latest.release.version" )
+#set( $jrRelease = "$JrebirthLatestReleaseVersion" )
 #set( $jrDev = "${project.version}" )
 #set( $aiKitZip = "jrebirth-ai-kit-${jrRelease}.zip" )
 

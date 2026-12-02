@@ -30,7 +30,7 @@
 	</head>
 
 	<body>
-#set( $jrRelease = "$jrebirth.latest.release.version" )
+#set( $jrRelease = "$JrebirthLatestReleaseVersion" )
 #set( $jrDev = "${project.version}" )
 
 		<a class="jr-skip" href="#jr-main">Skip to content</a>

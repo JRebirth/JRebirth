@@ -32,7 +32,7 @@ class SiteReleaseVersionSourceTest {
         }
 
         String homeVm = Files.readString(afRoot.resolve("src/site/xdoc/index.xml.vm"));
-        assertTrue(homeVm.contains("jrebirth.latest.release.version"), "home must bind release property");
+        assertTrue(homeVm.contains("JrebirthLatestReleaseVersion"), "home must bind Velocity-safe release property");
         assertTrue(homeVm.contains("downloads/jrebirth-ai-kit-${jrRelease}.zip"));
         assertFalse(homeVm.contains("downloads/jrebirth-ai-kit-${project.version}.zip"));
         assertTrue(homeVm.contains("Dev ${jrDev}"));
