@@ -11,13 +11,13 @@
 	<dependency>
 		<groupId>org.jrebirth.af</groupId>
 		<artifactId>core</artifactId>
-		<version>${project.version}</version>
+		<version>${jrebirth.latest.release.version}</version>
 	</dependency>
 
 	<dependency>
 		<groupId>org.jrebirth.af</groupId>
 		<artifactId>preloader</artifactId>
-		<version>${project.version}</version>
+		<version>${jrebirth.latest.release.version}</version>
 	</dependency>
 	
 </dependencies>

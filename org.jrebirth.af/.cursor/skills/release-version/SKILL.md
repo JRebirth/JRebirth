@@ -62,8 +62,10 @@ Built `org.jrebirth.af/target/site/downloads/`:
 
 | File | Assembly |
 |------|----------|
-| `jrebirth-ai-kit-${project.version}.zip` | `src/assembly/ai-kit.xml` |
-| `jrebirth-${project.version}.zip` | `src/assembly/framework-bundle.xml` (library JARs + sources) |
+| `jrebirth-ai-kit-${jrebirth.latest.release.version}.zip` | `src/assembly/ai-kit.xml` |
+| `jrebirth-${jrebirth.latest.release.version}.zip` | `framework-bundle-central.xml` on `-SNAPSHOT` lines (Central JARs); `framework-bundle.xml` on release tag with `-Djrebirth.site.skipCentralFrameworkBundle=true -Djrebirth.site.skipLocalFrameworkBundle=false` after `mvn install` |
+
+On each Central release bump `jrebirth.latest.release.version` AF `pom.xml` match tag Site copy uses release downloads Maven examples `${project.version}` remains development line label
 
 Requires prior `mvn install` so module `target/*.jar` exist before `mvn site`.
 

@@ -50,13 +50,15 @@ One source of truth — no second maintained copy of the same skills elsewhere.
 
 ]]#
 
-#set( $aiKitZip = "jrebirth-ai-kit-${project.version}.zip" )
+#set( $jrRelease = "$jrebirth.latest.release.version" )
+#set( $jrDev = "${project.version}" )
+#set( $aiKitZip = "jrebirth-ai-kit-${jrRelease}.zip" )
 
 ## Download the kit (ZIP)
 
 You can install without cloning the full JRebirth repository:
 
-1. Download **[${aiKitZip}](downloads/${aiKitZip})** from this site (rebuilt with each `${project.version}` site publish).
+1. Download **[${aiKitZip}](downloads/${aiKitZip})** from this site (release **${jrRelease}**; development line **${jrDev}** on [GitHub Packages](https://github.com/JRebirth/JRebirth/packages)).
 2. Unzip anywhere on your machine.
 3. Run the interactive installer (recommended) or call `install` directly.
 

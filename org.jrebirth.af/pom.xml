@@ -32,6 +32,14 @@
 		<ComparisonToolVersion>3.0.0</ComparisonToolVersion>
 		<!-- Public portable app binaries (DMZ static host — same pattern as downloads.ezdojo.net). -->
 		<appsDownloadBase>https://apps.jrebirth.org</appsDownloadBase>
+		<!-- Last Maven Central release: site examples and download ZIP names (not ${project.version} on -SNAPSHOT lines). -->
+		<jrebirth.latest.release.version>12.0.1</jrebirth.latest.release.version>
+		<!-- Velocity-safe alias (dots in $jrebirth.latest… break Doxia xdoc). -->
+		<JrebirthLatestReleaseVersion>12.0.1</JrebirthLatestReleaseVersion>
+		<!-- true on release tag after mvn install; dev site builds pull Central at jrebirth.latest.release.version. -->
+		<jrebirth.site.useLocalFrameworkBundle>false</jrebirth.site.useLocalFrameworkBundle>
+		<jrebirth.site.skipLocalFrameworkBundle>true</jrebirth.site.skipLocalFrameworkBundle>
+		<jrebirth.site.skipCentralFrameworkBundle>false</jrebirth.site.skipCentralFrameworkBundle>
 
 		<maven.version>3.9.11</maven.version>
 
@@ -383,6 +391,53 @@
 
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>3.9.0</version>
+				<executions>
+					<execution>
+						<id>site-release-framework-libs</id>
+						<phase>pre-site</phase>
+						<goals>
+							<goal>copy</goal>
+						</goals>
+						<configuration>
+							<skip>${jrebirth.site.skipCentralFrameworkBundle}</skip>
+							<outputDirectory>${project.build.directory}/site-release-libs</outputDirectory>
+							<artifactItems>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>api</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>api</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>core</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>core</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>preloader</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>preloader</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>resources</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>resources</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>component</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>component</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>processor</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>processor</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>presentation</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>presentation</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>transition</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>transition</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>dialog</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>dialog</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>fxform</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>fxform</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>undoredo</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>undoredo</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>security</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>security</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>rest</artifactId><version>${jrebirth.latest.release.version}</version></artifactItem>
+								<artifactItem><groupId>org.jrebirth.af</groupId><artifactId>rest</artifactId><version>${jrebirth.latest.release.version}</version><classifier>sources</classifier></artifactItem>
+							</artifactItems>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-antrun-plugin</artifactId>
 				<version>3.1.0</version>
 				<executions>
@@ -419,7 +474,7 @@
 						<configuration>
 							<attach>false</attach>
 							<appendAssemblyId>false</appendAssemblyId>
-							<finalName>jrebirth-ai-kit-${project.version}</finalName>
+							<finalName>jrebirth-ai-kit-${jrebirth.latest.release.version}</finalName>
 							<descriptors>
 								<descriptor>src/assembly/ai-kit.xml</descriptor>
 							</descriptors>
@@ -427,17 +482,35 @@
 						</configuration>
 					</execution>
 					<execution>
-						<id>build-framework-bundle-zip</id>
+						<id>build-framework-bundle-zip-local</id>
 						<phase>pre-site</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
 						<configuration>
+							<skipAssembly>${jrebirth.site.skipLocalFrameworkBundle}</skipAssembly>
 							<attach>false</attach>
 							<appendAssemblyId>false</appendAssemblyId>
-							<finalName>jrebirth-${project.version}</finalName>
+							<finalName>jrebirth-${jrebirth.latest.release.version}</finalName>
 							<descriptors>
 								<descriptor>src/assembly/framework-bundle.xml</descriptor>
+							</descriptors>
+							<outputDirectory>${project.build.directory}/site/downloads</outputDirectory>
+						</configuration>
+					</execution>
+					<execution>
+						<id>build-framework-bundle-zip-central</id>
+						<phase>pre-site</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<skipAssembly>${jrebirth.site.skipCentralFrameworkBundle}</skipAssembly>
+							<attach>false</attach>
+							<appendAssemblyId>false</appendAssemblyId>
+							<finalName>jrebirth-${jrebirth.latest.release.version}</finalName>
+							<descriptors>
+								<descriptor>src/assembly/framework-bundle-central.xml</descriptor>
 							</descriptors>
 							<outputDirectory>${project.build.directory}/site/downloads</outputDirectory>
 						</configuration>

@@ -21,9 +21,11 @@ class FrameworkBundleAssemblyDescriptorTest {
         assertTrue(xml.contains("libs"), "descriptor must collect library JARs");
 
         String pomXml = Files.readString(pom);
-        assertTrue(pomXml.contains("build-framework-bundle-zip"), "AF POM must bind framework bundle at pre-site");
-        assertTrue(pomXml.contains("framework-bundle.xml"), "AF POM must reference framework-bundle.xml");
-        assertTrue(pomXml.contains("jrebirth-${project.version}"), "framework zip finalName must include project version");
+        assertTrue(pomXml.contains("build-framework-bundle-zip-central"), "AF POM must bind central framework bundle at pre-site");
+        assertTrue(pomXml.contains("framework-bundle-central.xml"), "AF POM must reference framework-bundle-central.xml");
+        assertTrue(pomXml.contains("jrebirth-${jrebirth.latest.release.version}"),
+                "framework zip finalName must use latest Central release, not project.version");
+        assertTrue(pomXml.contains("jrebirth.latest.release.version"), "AF POM must declare latest release property");
     }
 
     private static Path resolveAfReactorRoot() {

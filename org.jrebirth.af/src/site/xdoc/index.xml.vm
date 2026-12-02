@@ -30,6 +30,8 @@
 	</head>
 
 	<body>
+#set( $jrRelease = "$jrebirth.latest.release.version" )
+#set( $jrDev = "${project.version}" )
 
 		<a class="jr-skip" href="#jr-main">Skip to content</a>
 		<div class="jr-ambient jr-ambient--a" aria-hidden="true"></div>
@@ -82,7 +84,8 @@
 							<p class="jr-hero-description">An open source framework that helps you build JavaFX desktop applications with clean architecture, reusable components and efficient workflows — and accelerate development with AI agents through the Agent-ready kit.</p>
 							<div class="jr-hero-meta" aria-label="Compatibility and license">
 								<span><b class="jr-dot"></b> Open source</span>
-								<span>Version ${project.version}</span>
+								<span>Release ${jrRelease}</span>
+								<span>Dev ${jrDev}</span>
 								<span>Java 25 · JavaFX 26</span>
 							</div>
 						</div>
@@ -310,8 +313,8 @@
 						</div>
 					</div>
 					<div class="jr-actions" style="margin-top: 1.5rem;">
-						<a class="jr-btn jr-btn-primary" href="downloads/jrebirth-ai-kit-${project.version}.zip">Download AI kit (ZIP)</a>
-						<a class="jr-btn jr-btn-outline" href="downloads/jrebirth-${project.version}.zip">Framework libraries (ZIP)</a>
+						<a class="jr-btn jr-btn-primary" href="downloads/jrebirth-ai-kit-${jrRelease}.zip">Download AI kit (ZIP)</a>
+						<a class="jr-btn jr-btn-outline" href="downloads/jrebirth-${jrRelease}.zip">Framework libraries (${jrRelease} ZIP)</a>
 						<a class="jr-btn jr-btn-outline" href="doc/AI-Kit.html">Read the AI kit guide</a>
 						<a class="jr-btn jr-btn-ghost" href="https://github.com/JRebirth/JRebirth/tree/12.x-dev/jrebirth-ai-kit" target="_blank" rel="noopener noreferrer">Browse on GitHub <span aria-hidden="true">↗</span></a>
 					</div>
@@ -323,7 +326,7 @@
 					<div>
 						<p class="jr-kicker">Start building</p>
 						<p role="heading" aria-level="2" class="jr-h2">From idea to <span class="jr-gradient">JavaFX application.</span></p>
-						<p>Add JRebirth to your Java project with Maven, then explore the source and examples. The current release targets Java 25 and JavaFX 26.</p>
+						<p>Add JRebirth to your Java project with Maven (release <strong>${jrRelease}</strong>), then explore the source and examples. The development line is <strong>${jrDev}</strong> on GitHub Packages. Production builds target Java 25 and JavaFX 26.</p>
 						<div class="jr-actions">
 							<a class="jr-btn jr-btn-primary" href="https://central.sonatype.com/artifact/org.jrebirth.af/core" target="_blank" rel="noopener noreferrer">Maven Central <span aria-hidden="true">↗</span></a>
 							<a class="jr-btn jr-btn-outline" href="doc/Archetype.html">3-minute tutorial</a>
@@ -340,7 +343,7 @@
 <span class="jr-code-blue">&lt;dependency&gt;</span>
   <span class="jr-code-pink">&lt;groupId&gt;</span>org.jrebirth.af<span class="jr-code-pink">&lt;/groupId&gt;</span>
   <span class="jr-code-pink">&lt;artifactId&gt;</span>core<span class="jr-code-pink">&lt;/artifactId&gt;</span>
-  <span class="jr-code-pink">&lt;version&gt;</span><span class="jr-code-orange">${project.version}</span><span class="jr-code-pink">&lt;/version&gt;</span>
+  <span class="jr-code-pink">&lt;version&gt;</span><span class="jr-code-orange">${jrRelease}</span><span class="jr-code-pink">&lt;/version&gt;</span>
 <span class="jr-code-blue">&lt;/dependency&gt;</span></code></pre>
 						<div class="jr-code-footer">
 							<span><span class="jr-live-dot"></span> Maven Central</span>
@@ -438,7 +441,7 @@
 #set( $inceptionYear = "2011" )
 #end
 				<span>JRebirth OSS © ${inceptionYear}-${copyrightYear} · Open-source JavaFX application framework</span>
-				<span>Version ${project.version}</span>
+				<span>Release ${jrRelease} · Dev ${jrDev}</span>
 			</div>
 		</footer>
 

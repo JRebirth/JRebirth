@@ -8,7 +8,7 @@
 	</formats>
 
 	<includeBaseDirectory>true</includeBaseDirectory>
-	<baseDirectory>JRebirth-${project.version}</baseDirectory>
+	<baseDirectory>JRebirth-${jrebirth.latest.release.version}</baseDirectory>
 
 	<fileSets>
 		<fileSet>
@@ -24,8 +24,8 @@
 			<directory>${project.basedir}</directory>
 			<outputDirectory>libs</outputDirectory>
 			<includes>
-				<include>**/target/*-${project.version}.jar</include>
-				<include>**/target/*-${project.version}-sources.jar</include>
+				<include>**/target/*-${jrebirth.latest.release.version}.jar</include>
+				<include>**/target/*-${jrebirth.latest.release.version}-sources.jar</include>
 			</includes>
 			<excludes>
 				<exclude>showcase/**</exclude>

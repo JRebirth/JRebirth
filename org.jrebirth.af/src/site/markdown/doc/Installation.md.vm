@@ -51,19 +51,19 @@ Add these dependencies to your project `<dependencies>` section (see also the [s
 	<dependency>
 		<groupId>org.jrebirth.af</groupId>
 		<artifactId>core</artifactId>
-		<version>${project.version}</version>
+		<version>${jrebirth.latest.release.version}</version>
 	</dependency>
 
 	<dependency>
 		<groupId>org.jrebirth.af</groupId>
 		<artifactId>preloader</artifactId>
-		<version>${project.version}</version>
+		<version>${jrebirth.latest.release.version}</version>
 	</dependency>
 	
 </dependencies>
 ```
 
-Replace `${project.version}` with the JRebirth release you target (for example `12.0.0`), or inherit versions from the JRebirth parent POM as the sample project does.
+Use **${jrebirth.latest.release.version}** (Maven Central release, currently `${jrebirth.latest.release.version}`) for production. For the development line **${project.version}**, add the [GitHub Packages](#github-packages) repository and depend on the same coordinates with that version.
 
 <a name="MavenRepositories" />
 Maven Repositories
